@@ -3,6 +3,7 @@ import { currentUser } from "@/lib/profile";
 import { createAuthClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { CaptionCard } from "./components/caption-card";
+import { RecentRatings } from "./components/recent-ratings";
 import { isTopic, TOPICS } from "@/lib/generation";
 import { CAPTION_FIELDS, captionLikes, type FeedCaption } from "@/lib/feed";
 
@@ -63,12 +64,14 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ t
       <div className="feed-controls"><nav className="filter-links" aria-label="Gallery views"><Link aria-current={view === "new" ? "page" : undefined} href={makeUrl(1, topic, "new")}>Newest</Link><Link aria-current={top ? "page" : undefined} href={makeUrl(1, topic, "top")}>Most liked</Link><Link aria-current={saved ? "page" : undefined} href={makeUrl(1, topic, "likes")}>Saved</Link></nav>
         <nav className="filter-links topics" aria-label="Caption topics"><Link aria-current={topic === "all" ? "page" : undefined} href={makeUrl(1, "all")}>All</Link>{Object.entries(TOPICS).map(([key, label]) => <Link key={key} aria-current={topic === key ? "page" : undefined} href={makeUrl(1, key)}>{label}</Link>)}</nav>
       </div>
+      <div className="feed-layout"><div className="feed-main">
       {saved && !user ? <p className="notice"><Link className="inline-link" href="/login?next=%2F%3Fview%3Dlikes">Sign in to see your saved captions →</Link></p> : error || selectionError ? <p className="notice" role="alert">The gallery is temporarily unavailable. Please try again shortly.</p> : <>
         {votes.error && <p className="notice" role="alert">We couldn’t load your previous ratings. Refresh before rating again.</p>}
         {countsError && <p className="muted" role="status">Like counts are temporarily unavailable. You can still browse and rate captions.</p>}
         {visible.length ? <div className="gallery">{visible.map(caption => <CaptionCard key={`${caption.id}-${voteMap.get(caption.id) ?? 0}-${counts.get(caption.id) ?? "unknown"}`} caption={caption} vote={voteMap.get(caption.id)} likes={counts.get(caption.id)} signedIn={Boolean(user) && !votes.error} />)}</div> : <div className="notice"><h2>{saved ? "No liked captions yet" : "No captions yet"}</h2><p>{saved ? "Tap Funny to save a caption here." : "Create a caption for this topic."}</p><Link className="inline-link" href={saved ? "/" : "/create"}>{saved ? "Browse captions →" : "Create a caption →"}</Link></div>}
         <nav className="pagination" aria-label="Gallery pages">{page > 1 && <Link href={makeUrl(page - 1)}>← Previous</Link>}{hasMore && <Link href={makeUrl(page + 1)}>More captions →</Link>}</nav>
       </>}
+      </div><RecentRatings viewerId={user?.id} /></div>
     </section>
   </main>;
 }
