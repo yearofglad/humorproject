@@ -14,6 +14,6 @@ export async function rateCaption(captionId: string, value: number): Promise<{ e
       .eq("caption_id", captionId).eq("user_id", user.id).select("value").single();
     if (updateError || !updated) return { error: "Your rating wasn’t saved. Please try again." };
   } else if (error || !data) return { error: "Your rating wasn’t saved. Please try again." };
-  revalidatePath("/"); revalidatePath(`/captions/${captionId}`);
+  revalidatePath("/"); revalidatePath("/weekly"); revalidatePath("/twins"); revalidatePath(`/captions/${captionId}`);
   return { value };
 }
