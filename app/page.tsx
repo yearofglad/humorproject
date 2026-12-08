@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { SocialNav } from "./components/social-nav";
 import { currentUser } from "@/lib/profile";
 import { createAuthClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -61,7 +60,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ t
   const makeUrl = (nextPage: number, nextTopic = topic, nextView = view) => `/?${new URLSearchParams({ topic: nextTopic, view: nextView, page: String(nextPage) })}`;
   return <main className="page-shell">
     <header className="gallery-heading"><div><p className="eyebrow">CAMPUS LIFE · DORMS · NYC</p><h1>{saved ? "Your saved captions" : top ? "Most liked captions" : "Gallery of memes"}</h1><p className="page-description">Turn everyday photos into captions. Vote on what lands and keep your favorites.</p></div><Link className="button" href="/create">Create a caption</Link></header>
-    <SocialNav />
     <section aria-label="Caption gallery">
       <div className="feed-controls"><nav className="filter-links" aria-label="Gallery views"><Link aria-current={view === "new" ? "page" : undefined} href={makeUrl(1, topic, "new")}>Newest</Link><Link aria-current={top ? "page" : undefined} href={makeUrl(1, topic, "top")}>Most liked</Link><Link aria-current={saved ? "page" : undefined} href={makeUrl(1, topic, "likes")}>Saved</Link></nav>
         <nav className="filter-links topics" aria-label="Caption topics"><Link aria-current={topic === "all" ? "page" : undefined} href={makeUrl(1, "all")}>All</Link>{Object.entries(TOPICS).map(([key, label]) => <Link key={key} aria-current={topic === key ? "page" : undefined} href={makeUrl(1, key)}>{label}</Link>)}</nav>

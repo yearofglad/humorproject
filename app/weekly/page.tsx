@@ -7,7 +7,6 @@ import { weekWindow } from "@/lib/social-utils";
 import { socialProfiles } from "@/lib/social-profiles";
 import { CaptionCard } from "@/app/components/caption-card";
 import { RatingAvatar } from "@/app/components/rating-avatar";
-import { SocialNav } from "@/app/components/social-nav";
 
 type WeeklyCaption = FeedCaption & { images: FeedCaption["images"] & { owner_id: string | null } };
 export default async function WeeklyPage({ searchParams }: { searchParams: Promise<{ week?: string }> }) {
@@ -27,7 +26,7 @@ export default async function WeeklyPage({ searchParams }: { searchParams: Promi
   const latest = !ids.length && !ranks.error ? await createAdminClient().from("caption_rankings").select("created_at").eq("is_listed",true).order("created_at",{ascending:false}).limit(1).maybeSingle() : null;
   const latestWeek = latest?.data ? weekWindow(new Intl.DateTimeFormat("en-CA",{timeZone:"America/New_York",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(latest.data.created_at))) : null;
   const title = new Intl.DateTimeFormat("en-US",{month:"short",day:"numeric",timeZone:"America/New_York"}).format(new Date(week.start));
-  return <main className="page-shell"><SocialNav active="weekly" />
+  return <main className="page-shell">
     <header className="page-heading"><p className="eyebrow">WEEK OF {title}</p><h1>Caption of the week</h1><p className="page-description">Captions posted this week, ranked by likes. Resets Monday, New York time.</p></header>
     <nav className="week-switcher" aria-label="Leaderboard weeks"><Link className="inline-link" href={`/weekly?week=${week.previous}`}>← Previous week</Link>{!week.current && <><Link className="inline-link" href={`/weekly?week=${week.next}`}>Next week →</Link><Link className="inline-link" href="/weekly">This week</Link></>}</nav>
     {ranks.error || rows.error ? <p className="notice" role="alert">Leaderboard unavailable. <Link className="inline-link" href={`/weekly?week=${week.key}`}>Retry</Link></p> : !ids.length ? <div className="notice"><h2>No captions this week yet</h2><Link className="inline-link" href="/create">Create a caption →</Link>{latestWeek && latestWeek.key!==week.key && <Link className="inline-link latest-week" href={`/weekly?week=${latestWeek.key}`}>Latest active week →</Link>}</div> : <ol className="weekly-gallery">{ranks.data!.map((row,index)=>{

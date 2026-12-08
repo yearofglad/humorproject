@@ -6,7 +6,6 @@ import {createAdminClient} from "@/lib/supabase/admin";
 import {imageUrl,type FeedCaption} from "@/lib/feed";
 import {samePhotoPairs} from "@/lib/social-utils";
 import {PHOTO_CREDITS} from "@/lib/photo-credits";
-import {SocialNav} from "@/app/components/social-nav";
 import {MatchupPicker} from "./matchup-picker";
 type MatchCaption={id:string;image_id:string;content:string;images:FeedCaption["images"]};
 export default async function MatchupsPage({searchParams}:{searchParams:Promise<{pair?:string}>}){
@@ -22,7 +21,7 @@ export default async function MatchupsPage({searchParams}:{searchParams:Promise<
   const totals=winner?await Promise.all(pair.map(c=>db.from("caption_matchup_votes").select("winner_id",{count:"exact",head:true}).eq("caption_a",pair[0].id).eq("caption_b",pair[1].id).eq("winner_id",c.id))):null;
   const counts=totals?.every(r=>!r.error)?totals.map(r=>r.count??0):undefined;
   const credit=pair?PHOTO_CREDITS[pair[0].images.url]:undefined;
-  return <main className="page-shell studio-shell"><SocialNav active="matchups"/><header className="page-heading"><h1>Same photo, different captions</h1><p className="page-description">Which one lands better? Pick a caption to reveal the results.</p></header>
+  return <main className="page-shell studio-shell"><header className="page-heading"><h1>Same photo, different captions</h1><p className="page-description">Which one lands better? Pick a caption to reveal the results.</p></header>
     {result.error||own?.error?<p className="notice" role="alert">Matchups unavailable. <Link href="/matchups" className="inline-link">Retry</Link></p>:!pair?<div className="notice"><h2>No matchups yet</h2><Link className="inline-link" href="/">Browse captions →</Link></div>:<>
       {photo?<Image className="matchup-photo" src={photo} alt={pair[0].images.description} width={900} height={550} unoptimized/>:<p className="muted">Photo unavailable</p>}
       {credit&&<p className="matchup-credit"><a href={credit.source} target="_blank" rel="noreferrer">Photo: {credit.author}</a> · {credit.license}</p>}

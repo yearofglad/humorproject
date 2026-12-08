@@ -4,6 +4,7 @@ import "@fontsource/redaction-35/700.css";
 import "./globals.css";
 import { Suspense } from "react";
 import { Navigation } from "./components/navigation";
+import { SocialNav } from "./components/social-nav";
 
 const poppins = Poppins({
   variable: "--font-poppins",
@@ -30,6 +31,7 @@ export default function RootLayout({ children, modal }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col">
         <Suspense fallback={<div className="page-shell">The Humor Project</div>}><Navigation /></Suspense>
+        <SocialNav />
         {children}
         {modal}
       </body>
