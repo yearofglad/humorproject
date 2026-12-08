@@ -28,7 +28,7 @@ export async function RecentRatings({ viewerId }: { viewerId?: string }) {
     <h2 id="recent-ratings-heading">Recent ratings</h2>
     {error ? <p className="muted">Ratings unavailable. <Link className="inline-link" href="/">Retry</Link></p> : ratings.length ?
       <ul>{ratings.map((rating, index) => <li key={`${rating.caption_id}-${index}`}>
-        <div className="rating-person"><div className="rating-identity"><RatingAvatar src={avatars.get(rating.user_id)} /><span className="rating-name">{names.get(rating.user_id) || "Member"}</span></div><span className={`rating-label ${rating.value === 1 ? "rating-like" : "rating-dislike"}`}>{rating.value === 1 ? "Like" : "Dislike"}</span></div>
+        <div className="rating-identity"><RatingAvatar src={avatars.get(rating.user_id)} /><div className="rating-attribution"><span className="rating-name">{names.get(rating.user_id) || "Member"}</span><span className={`rating-reaction ${rating.value === 1 ? "rating-liked" : ""}`}>{rating.value === 1 ? "Liked this caption" : "Disliked this caption"}</span></div></div>
         <Link href={`/captions/${rating.caption_id}`}>{rating.captions.content}</Link>
       </li>)}</ul> : <p className="muted">No ratings yet.</p>}
   </aside>;

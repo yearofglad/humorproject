@@ -11,6 +11,8 @@
 @media(max-width:960px){.feed-layout{grid-template-columns:minmax(0,1fr) 220px;gap:20px}.feed-layout .gallery{grid-template-columns:1fr}}
 @media(max-width:640px){.feed-layout{grid-template-columns:1fr;gap:24px}.recent-ratings{padding:16px}.recent-ratings h2{font-size:23px}}
 
-.rating-person{display:flex;align-items:center;justify-content:space-between;gap:10px}.rating-name{min-width:0;font-size:12px;font-weight:600;line-height:1.5;overflow-wrap:anywhere}.rating-person .rating-label{flex-shrink:0}
+.rating-name{min-width:0;font-size:12px;font-weight:600;line-height:1.5;overflow-wrap:anywhere}
 
 .rating-identity{display:flex;align-items:center;gap:8px;min-width:0}.rating-avatar{display:block;width:32px;height:32px;flex-shrink:0;object-fit:cover;border:1px solid var(--line);background:var(--surface)}.rating-avatar-fallback{padding:5px;object-fit:contain}
+
+.rating-attribution{display:grid;gap:1px;min-width:0}.rating-reaction{font-size:11px;line-height:1.5;color:var(--muted)}.rating-liked{color:var(--accent)}.recent-ratings li>a{border-left:2px solid var(--line);padding-left:10px}
