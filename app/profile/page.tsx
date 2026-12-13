@@ -1,4 +1,5 @@
 import { MemberProgress } from "@/app/components/member-progress";
+import { MEMBER_RANKS } from "@/lib/member-rank";
 import { memberProgress } from "@/lib/member-progress";
 import Image from "next/image";
 import { isComplete, requireProfile } from "@/lib/profile";
@@ -25,6 +26,12 @@ export default async function ProfilePage() {
         <div><h2 style={{ color: rank?.tier.color }}>{[profile.first_name, profile.last_name].filter(Boolean).join(" ") || "Personal details"}</h2><p className="muted">{user.email}</p></div>
       </div>
       <ProfileForm firstName={profile.first_name} lastName={profile.last_name} />
+    </section>
+    <section className="badge-guide" aria-labelledby="badge-guide-heading">
+      <h2 id="badge-guide-heading">Badges &amp; name colors</h2>
+      <p>Your points determine your badge and the color of your name on your profile, challenge entries, recent ratings, and Taste Twins.</p>
+      <p>Each weekly challenge entry earns 30 points. Your first 100 caption ratings earn 1 point each. Your first 100 matchup picks earn 2 points each. Changing a vote adds no points. Your earlier activity counts too.</p>
+      <ol className="mineral-tiers">{MEMBER_RANKS.map(tier => <li key={tier.name} aria-current={rank?.tier.name === tier.name ? "step" : undefined}><span style={{ color: tier.color }}>◆ {tier.name}</span><span>{tier.minimum} points</span></li>)}</ol>
     </section>
   </main>;
 }

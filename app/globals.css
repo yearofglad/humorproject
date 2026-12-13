@@ -47,3 +47,11 @@
 .mineral-tiers li { border: 1px solid #d9d9df; padding: 10px; display: flex; flex-direction: column; font-size: 12px; gap: 4px; }
 .mineral-tiers [aria-current] { border-color: #0033ff; background: #0033ff08; }
 @media(max-width: 640px) { .weekly-goals { grid-template-columns: 1fr; gap: 4px; } .mineral-tiers { grid-template-columns: repeat(2,minmax(0,1fr)); } .member-progress { padding: 14px; } }
+
+.member-progress progress { appearance: none; border: 0; background: #e5e7ef; color: #0033ff; }
+.member-progress progress::-webkit-progress-bar { background: #e5e7ef; }
+.member-progress progress::-webkit-progress-value { background: #0033ff; }
+.member-progress progress::-moz-progress-bar { background: #0033ff; }
+.badge-guide { margin-top: 28px; border-top: 1px solid var(--line); padding-top: 22px; }
+.badge-guide h2 { font-size: 24px; margin-bottom: 12px; }
+.badge-guide p { font-size: 13px; line-height: 1.8; margin-bottom: 12px; }
