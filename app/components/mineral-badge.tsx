@@ -43,31 +43,57 @@ void main() {
 }`;
 
 function mineralMesh(tier: string) {
-  const rock = tier === "Pebble" || tier === "Slate";
-  const sides = tier === "Diamond" ? 8 : 6;
-  const ring: Point[] = Array.from({ length: sides }, (_, i) => {
-    const angle = i * Math.PI * 2 / sides;
-    const radius = rock ? 0.68 + Math.sin(i * 4.7) * 0.1 : 0.48;
-    return [Math.cos(angle) * radius, rock ? Math.sin(i * 2.3) * 0.12 : 0, Math.sin(angle) * radius];
-  });
-  const top: Point = rock ? [0.12, tier === "Slate" ? 0.3 : 0.48, 0] : [0, 0.95, 0];
-  const bottom: Point = [0, rock ? -0.4 : -0.78, 0];
+  const metal = tier === "Silver" || tier === "Gold";
   const positions: number[] = [];
   const normals: number[] = [];
   function face(a: Point, b: Point, c: Point) {
-    const u = b.map((v, i) => v - a[i]);
+    const u = b.map((value, i) => value - a[i]);
     const v = c.map((value, i) => value - a[i]);
     const n = [u[1]*v[2]-u[2]*v[1], u[2]*v[0]-u[0]*v[2], u[0]*v[1]-u[1]*v[0]];
     const length = Math.hypot(...n);
+    if (length < 0.00001) return;
     positions.push(...a, ...b, ...c);
     for (let i = 0; i < 3; i++) normals.push(...n.map(value => value / length));
   }
-  for (let i = 0; i < sides; i++) {
-    const next = (i + 1) % sides;
-    face(top, ring[next], ring[i]);
-    face(bottom, ring[i], ring[next]);
+  if (metal) {
+    const sides = 16;
+    const ring = (i: number, z: number): Point => {
+      const angle = i * Math.PI * 2 / sides;
+      return [Math.cos(angle) * 0.72, Math.sin(angle) * 0.72, z];
+    };
+    for (let i = 0; i < sides; i++) {
+      const a = ring(i, 0.12), b = ring(i + 1, 0.12);
+      const c = ring(i, -0.12), d = ring(i + 1, -0.12);
+      face([0, 0, 0.18], a, b);
+      face([0, 0, -0.18], d, c);
+      face(a, c, d);
+      face(a, d, b);
+    }
+  } else if (tier === "Pearl") {
+    const point = (latitude: number, longitude: number): Point => {
+      const theta = latitude * Math.PI / 12;
+      const phi = longitude * Math.PI * 2 / 20;
+      return [0.7 * Math.sin(theta) * Math.cos(phi), 0.7 * Math.cos(theta), 0.7 * Math.sin(theta) * Math.sin(phi)];
+    };
+    for (let row = 0; row < 12; row++) {
+      for (let col = 0; col < 20; col++) {
+        face(point(row, col), point(row, col + 1), point(row + 1, col));
+        face(point(row + 1, col), point(row, col + 1), point(row + 1, col + 1));
+      }
+    }
+  } else {
+    const sides = tier === "Diamond" ? 8 : 6;
+    const ring: Point[] = Array.from({ length: sides }, (_, i) => {
+      const angle = i * Math.PI * 2 / sides;
+      return [Math.cos(angle) * 0.52, 0, Math.sin(angle) * 0.52];
+    });
+    for (let i = 0; i < sides; i++) {
+      const next = (i + 1) % sides;
+      face([0, 0.9, 0], ring[next], ring[i]);
+      face([0, -0.75, 0], ring[i], ring[next]);
+    }
   }
-  return { positions: new Float32Array(positions), normals: new Float32Array(normals), rock };
+  return { positions: new Float32Array(positions), normals: new Float32Array(normals) };
 }
 
 export function MineralBadge({ name, color }: { name: string; color: string }) {
@@ -113,9 +139,10 @@ export function MineralBadge({ name, color }: { name: string; color: string }) {
         gl.enableVertexAttribArray(location);
         gl.vertexAttribPointer(location, 3, gl.FLOAT, false, 0, 0);
       }
-      const rgb = [1, 3, 5].map(offset => parseInt(color.slice(offset, offset + 2), 16) / 255);
+      const materialColor = name === "Pearl" ? "#ead9e4" : name === "Silver" ? "#adb9cc" : color;
+      const rgb = [1, 3, 5].map(offset => parseInt(materialColor.slice(offset, offset + 2), 16) / 255);
       gl.uniform3f(gl.getUniformLocation(program, "color"), rgb[0], rgb[1], rgb[2]);
-      gl.uniform1f(gl.getUniformLocation(program, "crystal"), mesh.rock ? 0 : 1);
+      gl.uniform1f(gl.getUniformLocation(program, "crystal"), 1);
       gl.uniform1f(gl.getUniformLocation(program, "phase"), name.length * 0.8);
       const time = gl.getUniformLocation(program, "time");
       gl.enable(gl.DEPTH_TEST);
