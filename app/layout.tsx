@@ -4,6 +4,7 @@ import "@fontsource/redaction-35/700.css";
 import "./globals.css";
 import { Suspense } from "react";
 import { Navigation } from "./components/navigation";
+import { RankCelebration } from "./components/rank-celebration";
 import { SocialNav } from "./components/social-nav";
 
 const poppins = Poppins({
@@ -34,6 +35,7 @@ export default function RootLayout({ children, modal }: LayoutProps<"/">) {
         <SocialNav />
         {children}
         {modal}
+        <RankCelebration />
       </body>
     </html>
   );

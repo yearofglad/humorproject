@@ -7,7 +7,23 @@ export function MatchupPicker({captions,signedIn,initialWinner,initialCounts}:{c
   const [counts,setCounts]=useState(initialCounts);
   const [error,setError]=useState<string>();
   const [pending,startTransition]=useTransition();
-  function choose(id:string){setError(undefined);startTransition(async()=>{try{const result=await pickCaption(captions[0].id,captions[1].id,id);if(result.error)setError(result.error);else{setWinner(result.winner);setCounts(result.counts);}}catch{setError("Couldn’t save your pick. Refresh and try again.");}});}
+  function choose(id: string) {
+    setError(undefined);
+    startTransition(async () => {
+      try {
+        const result = await pickCaption(captions[0].id, captions[1].id, id);
+        if (result.error) {
+          setError(result.error);
+        } else {
+          setWinner(result.winner);
+          setCounts(result.counts);
+          window.dispatchEvent(new Event("member-rank-changed"));
+        }
+      } catch {
+        setError("Couldn’t save your pick. Refresh and try again.");
+      }
+    });
+  }
   return <><div className="matchup-options">{captions.map((caption,index)=><section className={`matchup-option${winner===caption.id?" picked":""}`} key={caption.id} aria-label={`Caption ${index===0?"A":"B"}`}>
     <span className="eyebrow">Caption {index===0?"A":"B"}</span><p>{caption.content}</p>
     {signedIn ? <button className={`button${winner===caption.id?"":" outline"}`} disabled={pending} aria-pressed={winner===caption.id} onClick={()=>choose(caption.id)}>{winner===caption.id?"Your pick":"Pick this caption"}</button> : <Link className="button outline" href="/login?next=%2Fmatchups">Sign in to pick</Link>}

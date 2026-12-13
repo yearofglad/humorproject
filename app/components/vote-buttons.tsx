@@ -17,7 +17,10 @@ export function VoteButtons({ captionId, initialVote, signedIn, likes }: { capti
       try {
         const result = await rateCaption(captionId, value);
         if (result.error) setError(result.error);
-        else setVote(result.value);
+        else {
+          setVote(result.value);
+          window.dispatchEvent(new Event("member-rank-changed"));
+        }
       } catch { setError("Please refresh and sign in again to save your rating."); }
     });
   }

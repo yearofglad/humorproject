@@ -74,3 +74,14 @@
   .member-rank-heading { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
   .member-rank-heading > .inline-link { text-align: left; }
 }
+
+.rank-celebration { position: fixed; inset: 0; z-index: 100; pointer-events: none; display: grid; place-items: center; }
+.rank-earned { display: grid; justify-items: center; padding: 22px 38px 28px; background: #fff; border: 2px solid #0033ff; box-shadow: 7px 7px 0 #0033ff22; animation: rank-arrive .35s ease-out, rank-leave .5s ease-in 5.4s forwards; }
+.rank-earned > .floating-mineral { width: 130px; height: 130px; }
+.rank-earned .eyebrow { margin: 8px 0; }
+.rank-earned > strong { font-family: var(--display); font-size: 34px; }
+.rank-shower { position: absolute; inset: 0; overflow: hidden; }
+.rank-shower-piece { position: absolute; top: -100px; width: 62px; height: 62px; background-size: contain; background-repeat: no-repeat; image-rendering: pixelated; animation: rank-fall var(--fall-duration) linear var(--fall-delay) both; }
+@keyframes rank-fall { from { transform: translate3d(0,-80px,0) rotate(-20deg); } to { transform: translate3d(var(--drift),calc(100vh + 220px),0) rotate(var(--spin)); } }
+@keyframes rank-arrive { from { opacity: 0; transform: translateY(18px) scale(.85); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes rank-leave { to { opacity: 0; transform: translateY(-12px); } }

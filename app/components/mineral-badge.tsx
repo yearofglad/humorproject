@@ -116,7 +116,7 @@ function mineralMesh(tier: string) {
   return { positions: new Float32Array(positions), normals: new Float32Array(normals) };
 }
 
-export function MineralBadge({ name, color }: { name: string; color: string }) {
+export function MineralBadge({ name, color, onSnapshot }: { name: string; color: string; onSnapshot?: (image: string) => void }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [ready, setReady] = useState(false);
   useEffect(() => {
@@ -131,6 +131,7 @@ export function MineralBadge({ name, color }: { name: string; color: string }) {
     let frame = 0;
     let visible = true;
     let lost = false;
+    let captured = false;
     function compile(type: number, source: string) {
       const shader = gl!.createShader(type);
       if (!shader) return null;
@@ -159,7 +160,8 @@ export function MineralBadge({ name, color }: { name: string; color: string }) {
         gl.enableVertexAttribArray(location);
         gl.vertexAttribPointer(location, 3, gl.FLOAT, false, 0, 0);
       }
-      const rgb = [1, 3, 5].map(offset => parseInt(color.slice(offset, offset + 2), 16) / 255);
+      const materialColor = name === "Diamond" ? "#27dcf2" : name === "Pearl" ? "#f6a6cf" : name === "Silver" ? "#adb9cc" : color;
+      const rgb = [1, 3, 5].map(offset => parseInt(materialColor.slice(offset, offset + 2), 16) / 255);
       gl.uniform3f(gl.getUniformLocation(program, "color"), rgb[0], rgb[1], rgb[2]);
       gl.uniform1f(gl.getUniformLocation(program, "crystal"), 1);
       gl.uniform1f(gl.getUniformLocation(program, "phase"), name.length * 0.8);
@@ -178,6 +180,10 @@ export function MineralBadge({ name, color }: { name: string; color: string }) {
           gl.uniform1f(time, now / 1000);
           gl.drawArrays(gl.TRIANGLES, 0, mesh.positions.length / 3);
           element.dataset.ready = "true";
+          if (onSnapshot && !captured) {
+            captured = true;
+            onSnapshot(element.toDataURL());
+          }
         }
         if (!lost) frame = requestAnimationFrame(draw);
       };
@@ -203,7 +209,7 @@ export function MineralBadge({ name, color }: { name: string; color: string }) {
       shaders.forEach(shader => gl.deleteShader(shader));
       gl.deleteProgram(program);
     };
-  }, [name, color]);
+  }, [name, color, onSnapshot]);
   return <span className="floating-mineral" style={{ color }} aria-hidden="true">
     <span className={ready ? "mineral-fallback mineral-hidden" : "mineral-fallback"}>◆</span>
     <canvas ref={canvas} className={ready ? "mineral-canvas" : "mineral-canvas mineral-hidden"} />
