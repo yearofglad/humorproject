@@ -31,3 +31,19 @@
 @media(max-width:640px){.challenge-brief{grid-template-columns:1fr;padding:16px;gap:20px}.challenge-invite h2{font-size:25px}.challenge-photo{max-height:260px}.challenge-top-three,.challenge-more-entries{grid-template-columns:1fr;gap:14px}.challenge-entry{padding:18px}.challenge-empty{min-height:110px}.your-challenge-rank{flex-direction:column;align-items:flex-start;gap:12px;padding:18px}.your-challenge-rank strong{font-size:32px}.challenge-section-heading{align-items:flex-start}}
 
 .challenge-entered{margin-bottom:18px}
+
+.member-progress { border: 1px solid var(--foreground, #171717); padding: 18px; margin: 0 0 24px; }
+.member-rank-heading, .member-rank-heading > div, .weekly-goal-heading { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.member-rank-heading, .weekly-goal-heading { justify-content: space-between; }
+.mineral-badge { font-size: 30px; line-height: 1; text-shadow: 2px 2px 0 #0033ff18; }
+.member-progress progress { display: block; width: 100%; height: 7px; margin: 12px 0 6px; accent-color: #0033ff; }
+.weekly-goal-heading { margin-top: 16px; }
+.weekly-goal-heading h2 { font-size: 21px; margin: 0; }
+.weekly-goals { list-style: none; padding: 0; margin: 8px 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.weekly-goals a { display: flex; gap: 12px; justify-content: space-between; align-items: center; border-top: 1px solid #d9d9df; padding: 12px 0 0; font-size: 13px; text-decoration: none; }
+.weekly-goals strong { color: #0033ff; white-space: nowrap; }
+.weekly-goals a:hover { color: #0033ff; }
+.mineral-tiers { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; margin-top: 18px; }
+.mineral-tiers li { border: 1px solid #d9d9df; padding: 10px; display: flex; flex-direction: column; font-size: 12px; gap: 4px; }
+.mineral-tiers [aria-current] { border-color: #0033ff; background: #0033ff08; }
+@media(max-width: 640px) { .weekly-goals { grid-template-columns: 1fr; gap: 4px; } .mineral-tiers { grid-template-columns: repeat(2,minmax(0,1fr)); } .member-progress { padding: 14px; } }

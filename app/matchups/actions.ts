@@ -15,6 +15,6 @@ export async function pickCaption(a: string,b: string,winner: string): Promise<{
   const saved=await db.from("caption_matchup_votes").upsert({user_id:user.id,caption_a:a,caption_b:b,winner_id:winner,updated_at:new Date().toISOString()},{onConflict:"user_id,caption_a,caption_b"});
   if(saved.error)return {error:"Your pick wasn’t saved. Please try again."};
   const results=await Promise.all([a,b].map(id=>db.from("caption_matchup_votes").select("winner_id",{count:"exact",head:true}).eq("caption_a",a).eq("caption_b",b).eq("winner_id",id)));
-  revalidatePath("/matchups");
+  revalidatePath("/profile"); revalidatePath("/matchups");
   return {winner,counts:results.every(r=>!r.error) ? results.map(r=>r.count??0) : undefined};
 }

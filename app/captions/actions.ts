@@ -13,7 +13,7 @@ export async function rateCaption(captionId: string, value: number): Promise<{ e
   if(entry.data){
     const result=await admin.rpc("rate_weekly_entry",{p_actor:user.id,p_caption:captionId,p_value:value});
     if(result.error)return {error:result.error.message.includes("CHALLENGE_CLOSED")?"Voting for this challenge has closed.":result.error.message.includes("OWN_CHALLENGE_ENTRY")?"You can’t vote for your own challenge entry.":"Your rating wasn’t saved. Please try again."};
-    revalidatePath("/");revalidatePath("/weekly");revalidatePath("/twins");revalidatePath(`/captions/${captionId}`);return {value};
+    revalidatePath("/profile"); revalidatePath("/");revalidatePath("/weekly");revalidatePath("/twins");revalidatePath(`/captions/${captionId}`);return {value};
   }
   const supabase = await createAuthClient();
   // First rating inserts a row. A repeat or concurrent click never duplicates it.
