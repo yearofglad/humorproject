@@ -93,7 +93,6 @@
 .public-profile-stats dt { font-size: 13px; color: var(--muted); }
 .public-profile-stats dd { font-family: var(--display); color: var(--accent); font-size: 36px; margin: 6px 0 0; }
 .member-captions-heading { font-size: 26px; margin-bottom: 18px; }
-.caption-author { display: inline-block; margin: 20px 0 0; }
 @media(max-width:640px) { .public-profile-stats > div { padding: 14px; } .public-profile-stats dd { font-size: 28px; } }
 
 .member-gallery { grid-template-columns: repeat(2,minmax(0,1fr)); }
