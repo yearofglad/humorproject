@@ -4,7 +4,7 @@ import sharp from "sharp";
 import { revalidatePath } from "next/cache";
 import { createAuthClient } from "@/lib/supabase/server";
 import { requireUser } from "@/lib/profile";
-import { MAX_PHOTO_BYTES, validateNames } from "@/lib/profile-validation";
+import { MAX_PHOTO_BYTES, validateNames, validateBio } from "@/lib/profile-validation";
 
 export type ProfileState = { error?: string; success?: string };
 
@@ -12,6 +12,8 @@ export async function saveProfile(_previous: ProfileState, form: FormData): Prom
   const user = await requireUser();
   const names = validateNames(form.get("first_name"), form.get("last_name"));
   if (!names) return { error: "Enter both names, using 1–80 characters for each." };
+  const bio = form.has("bio") ? validateBio(form.get("bio")) : undefined;
+  if (bio === null) return { error: "Keep your bio to 160 characters." };
   const photo = form.get("photo");
   let image: Buffer | undefined;
   if (photo instanceof File && photo.size > 0) {
@@ -43,7 +45,7 @@ export async function saveProfile(_previous: ProfileState, form: FormData): Prom
   }
   // The owner always comes from the verified session, never form fields.
   const { data, error } = await supabase.from("profiles")
-    .update({ ...names, ...(newPath ? { avatar_path: newPath } : {}), updated_at: new Date().toISOString() })
+    .update({ ...names, ...(bio !== undefined ? { bio } : {}), ...(newPath ? { avatar_path: newPath } : {}), updated_at: new Date().toISOString() })
     .eq("id", user.id).select("id").single();
   if (error || !data) {
     if (newPath) await supabase.storage.from("avatars").remove([newPath]);
@@ -53,6 +55,10 @@ export async function saveProfile(_previous: ProfileState, form: FormData): Prom
     await supabase.storage.from("avatars").remove([oldPath]);
   }
   revalidatePath("/profile");
+  revalidatePath(`/users/${user.id}`);
+  revalidatePath("/");
+  revalidatePath("/weekly");
+  revalidatePath("/twins");
   revalidatePath("/members");
-  return { success: "Profile saved. You’re ready for the members’ lounge." };
+  return { success: "Profile saved." };
 }

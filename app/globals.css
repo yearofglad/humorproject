@@ -98,3 +98,6 @@
 
 .member-gallery { grid-template-columns: repeat(2,minmax(0,1fr)); }
 @media(max-width:640px) { .member-gallery { grid-template-columns: 1fr; } }
+
+.profile-form textarea { width: 100%; min-height: 86px; padding: 10px 12px; border: 1px solid var(--line); background: white; font: inherit; font-size: 14px; line-height: 1.6; resize: vertical; }
+.profile-bio { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; line-height: 1.7; margin-top: 16px; }

@@ -7,3 +7,8 @@ export function validateNames(first: FormDataEntryValue | null, last: FormDataEn
   if (!firstName || !lastName || firstName.length > 80 || lastName.length > 80) return null;
   return { first_name: firstName, last_name: lastName };
 }
+
+export function validateBio(value: FormDataEntryValue | null) {
+  if (typeof value !== "string" || value.length > 160) return null;
+  return value.trim();
+}

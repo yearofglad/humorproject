@@ -27,6 +27,7 @@ export default async function PublicProfile({ params, searchParams }: {
         {profile.avatar ? <Image className="avatar" src={profile.avatar} alt={`${profile.name}'s profile photo`} width={80} height={80} unoptimized /> : <div className="avatar avatar-placeholder">{profile.name[0]}</div>}
         <h2 style={{ color: profile.color }}>{profile.name}</h2>
       </div>
+      {profile.bio && <p className="profile-bio">{profile.bio}</p>}
     </section>
     <MemberCaptions id={id} page={page} />
   </main>;

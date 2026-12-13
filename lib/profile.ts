@@ -8,6 +8,7 @@ export type Profile = {
   first_name: string | null;
   last_name: string | null;
   avatar_path: string | null;
+  bio: string;
 };
 
 export const currentUser = cache(async () => {
@@ -27,7 +28,7 @@ export async function requireProfile(next = "/profile") {
   const user = await requireUser(next);
   const supabase = await createAuthClient();
   const { data, error } = await supabase.from("profiles")
-    .select("id, first_name, last_name, avatar_path").eq("id", user.id).single();
+    .select("id, first_name, last_name, avatar_path, bio").eq("id", user.id).single();
   if (error) throw new Error("Your profile could not be loaded. Please try again.");
   return { user, profile: data as Profile };
 }

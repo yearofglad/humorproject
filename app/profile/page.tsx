@@ -29,7 +29,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
         {avatarUrl ? <Image className="avatar" src={avatarUrl} alt="Your profile photo" width={80} height={80} unoptimized /> : <div className="avatar avatar-placeholder" aria-label="No profile photo">{profile.first_name?.[0] ?? "?"}</div>}
         <div><h2 style={{ color: rank?.tier.color }}>{[profile.first_name, profile.last_name].filter(Boolean).join(" ") || "Personal details"}</h2><p className="muted">{user.email}</p></div>
       </div>
-      <ProfileForm firstName={profile.first_name} lastName={profile.last_name} />
+      <ProfileForm firstName={profile.first_name} lastName={profile.last_name} bio={profile.bio} />
     </section>
     <MemberCaptions id={user.id} page={page} />
     <section className="badge-guide" aria-labelledby="badge-guide-heading">
