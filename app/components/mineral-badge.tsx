@@ -36,8 +36,8 @@ void main() {
   vec3 light = normalize(vec3(-0.6, 0.9, 1.4));
   float diffuse = floor(max(dot(n, light), 0.) * 4. + 0.5) / 4.;
   float shine = pow(max(dot(reflect(-light, n), vec3(0.,0.,1.)), 0.), 48.);
-  vec3 lit = color * (0.16 + diffuse * 1.05);
-  lit += vec3(step(0.4, shine) * (0.4 + crystal * 0.45));
+  vec3 lit = color * (0.72 + diffuse * 0.58);
+  lit += vec3(step(0.4, shine) * (0.3 + crystal * 0.35));
   float rim = pow(1. - abs(n.z), 3.) * crystal * 0.08;
   float checker = mod(gl_FragCoord.x + gl_FragCoord.y, 2.);
   vec3 dithered = lit + rim + (checker - 0.5) / 14.;
