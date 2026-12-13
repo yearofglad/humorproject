@@ -43,6 +43,6 @@ export default async function CaptionPage({ params, searchParams }: { params: Pr
         </dl></details>
       </> : <p>Prompts are private to the creator. <Link className="text-button" href={user ? "/create" : "/login"}>View your prompts →</Link></p>}
     </section>}
-    <Link className="button" href="/create">Create a caption →</Link>
+    <Link className="button create-caption-button" href="/create">Create a caption →</Link>
   </main>;
 }
