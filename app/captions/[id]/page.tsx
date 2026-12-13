@@ -32,7 +32,7 @@ export default async function CaptionPage({ params, searchParams }: { params: Pr
   return <main className="page-shell narrow"><Link className="inline-link" href="/">← Back to the gallery</Link>
     {published==="1"&&generation?.data&&<div className="publish-success" role="status"><h1>Your caption is published</h1><p>It’s now in the gallery and ready to share.</p></div>}
     {vote?.error && <p className="notice" role="alert">We couldn’t load your rating. Refresh before rating again.</p>}
-    {author && <Link className="caption-author inline-link" style={{color:author.color}} href={`/users/${authorId}`}>Caption by {author.name} →</Link>}
+    {author && <Link className="caption-author inline-link" style={{color:author.color}} href={authorId === user?.id ? "/profile" : `/users/${authorId}`}>Caption by {author.name} →</Link>}
     <div className="single-caption"><CaptionCard key={`${id}-${vote?.data?.value ?? 0}-${likes ?? "unknown"}`} caption={caption} signedIn={Boolean(user) && !vote?.error} vote={vote?.data?.value} likes={likes} /></div>
     {(caption.generation_id || caption.editorial_generation_id) && <section className="prompt-panel" id="prompt" aria-labelledby="prompt-heading">
       <h2 id="prompt-heading">Behind the caption</h2>

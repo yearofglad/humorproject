@@ -43,7 +43,7 @@ export default async function WeeklyPage({searchParams}:{searchParams:Promise<{w
  const renderEntry=(entry:ChallengeRank)=>{
   const profile=profiles.get(entry.user_id);const isMine=entry.user_id===user?.id;const likes=Number(entry.likes);
   return <article className={`challenge-entry${isMine?" challenge-entry-mine":""}`} key={entry.caption_id}>
-   <div className="challenge-entry-head"><strong className="challenge-place">#{entry.place}</strong><Link href={`/users/${entry.user_id}`} className="rating-identity public-person"><RatingAvatar src={profile?.avatar}/><span className="rating-name" style={{color:profile?.color}} title={profile?.tier}>{profile?.name||"Member"}</span></Link>{isMine&&<span className="private-badge">Your entry</span>}</div>
+   <div className="challenge-entry-head"><strong className="challenge-place">#{entry.place}</strong><Link href={isMine ? "/profile" : `/users/${entry.user_id}`} className="rating-identity public-person"><RatingAvatar src={profile?.avatar}/><span className="rating-name" style={{color:profile?.color}} title={profile?.tier}>{profile?.name||"Member"}</span></Link>{isMine&&<span className="private-badge">Your entry</span>}</div>
    <Link className="challenge-caption" href={`/captions/${entry.caption_id}`}>{content.get(entry.caption_id)}</Link>
    {open&&!isMine&&!error?<VoteButtons key={`${entry.caption_id}-${voteMap.get(entry.caption_id)??0}-${likes}`} captionId={entry.caption_id} initialVote={voteMap.get(entry.caption_id)} signedIn={Boolean(user)} likes={likes}/>:<p className="muted">{likes} {likes===1?"like":"likes"}</p>}
   </article>;

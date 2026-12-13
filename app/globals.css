@@ -87,12 +87,6 @@
 @keyframes rank-leave { to { opacity: 0; transform: translateY(-12px); } }
 
 .public-person:hover .rating-name, .public-person:hover strong, a.rating-name:hover { text-decoration: underline; }
-.public-profile-heading { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; padding: 24px 0; }
-.public-profile-person { display: flex; align-items: center; gap: 16px; min-width: 0; }
-.public-profile-person .rating-avatar { width: 64px; height: 64px; }
-.public-profile-person h1 { font-size: clamp(26px, 4vw, 38px); overflow-wrap: anywhere; }
-.public-profile-rank { display: flex; align-items: center; gap: 10px; margin-left: auto; }
-.public-profile-rank .floating-mineral { width: 78px; height: 78px; }
 .public-profile-stats { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); border: 1px solid var(--line); margin-bottom: 30px; }
 .public-profile-stats > div { padding: 18px 24px; }
 .public-profile-stats > div + div { border-left: 1px solid var(--line); }
@@ -100,4 +94,7 @@
 .public-profile-stats dd { font-family: var(--display); color: var(--accent); font-size: 36px; margin: 6px 0 0; }
 .member-captions-heading { font-size: 26px; margin-bottom: 18px; }
 .caption-author { display: inline-block; margin: 20px 0 0; }
-@media(max-width:640px) { .public-profile-heading { align-items: flex-start; gap: 12px; } .public-profile-person { width: 100%; } .public-profile-rank { margin-left: 0; } .public-profile-stats > div { padding: 14px; } .public-profile-stats dd { font-size: 28px; } }
+@media(max-width:640px) { .public-profile-stats > div { padding: 14px; } .public-profile-stats dd { font-size: 28px; } }
+
+.member-gallery { grid-template-columns: repeat(2,minmax(0,1fr)); }
+@media(max-width:640px) { .member-gallery { grid-template-columns: 1fr; } }

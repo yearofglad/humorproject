@@ -2,13 +2,15 @@ import { MineralBadge } from "@/app/components/mineral-badge";
 import { MemberProgress } from "@/app/components/member-progress";
 import { MEMBER_RANKS } from "@/lib/member-rank";
 import { memberProgress } from "@/lib/member-progress";
-import Link from "next/link";
+import { MemberCaptions } from "@/app/components/member-captions";
 import Image from "next/image";
 import { isComplete, requireProfile } from "@/lib/profile";
 import { createAuthClient } from "@/lib/supabase/server";
 import { ProfileForm } from "./profile-form";
 
-export default async function ProfilePage() {
+export default async function ProfilePage({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
+  const { page: requestedPage } = await searchParams;
+  const page = Math.min(1000, Math.max(1, Math.floor(Number(requestedPage) || 1)));
   const { user, profile } = await requireProfile();
   const rank = await memberProgress(user.id);
   let avatarUrl: string | undefined;
@@ -19,7 +21,6 @@ export default async function ProfilePage() {
   return <main className="page-shell narrow">
     <section className="intro">
       <h1>Your profile</h1>
-      <Link className="inline-link" href={`/users/${user.id}`}>View public profile →</Link>
       {!isComplete(profile) && <p className="intro-copy">Add your first and last name to continue.</p>}
     </section>
     <MemberProgress userId={user.id} detailed />
@@ -30,6 +31,7 @@ export default async function ProfilePage() {
       </div>
       <ProfileForm firstName={profile.first_name} lastName={profile.last_name} />
     </section>
+    <MemberCaptions id={user.id} page={page} />
     <section className="badge-guide" aria-labelledby="badge-guide-heading">
       <h2 id="badge-guide-heading">Badges &amp; name colors</h2>
       <p>Your points determine your badge and the color of your name on your profile, challenge entries, recent ratings, and Taste Twins.</p>
