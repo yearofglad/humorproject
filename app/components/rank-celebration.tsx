@@ -11,8 +11,6 @@ type EarnedRank = NonNullable<Awaited<ReturnType<typeof readOwnRank>>>;
 export function RankCelebration() {
   const pathname = usePathname();
   const [earned, setEarned] = useState<EarnedRank | null>(null);
-  const [sprite, setSprite] = useState<string>();
-  const captureBadge = useCallback((image: string) => setSprite(image), []);
 
   useEffect(() => {
     let active = true;
@@ -27,7 +25,6 @@ export function RankCelebration() {
         if (!Number.isInteger(seen) || index > seen) localStorage.setItem(key, String(index));
         if (previous === null) localStorage.setItem(key, String(index));
         if (Number.isInteger(seen) && index > seen) {
-          setSprite(undefined);
           setEarned(rank);
         }
       } catch {
@@ -42,14 +39,17 @@ export function RankCelebration() {
     };
   }, [pathname]);
 
-  useEffect(() => {
-    if (!earned) return;
-    const timeout = window.setTimeout(() => setEarned(null), 6000);
-    return () => window.clearTimeout(timeout);
-  }, [earned]);
+  return earned ? <RankShower key={earned.tier} name={earned.tier} color={earned.color} onComplete={() => setEarned(null)} /> : null;
+}
 
-  if (!earned) return null;
-  return <div className="rank-celebration" key={earned.tier}>
+export function RankShower({ name, color, onComplete }: { name: string; color: string; onComplete: () => void }) {
+  const [sprite, setSprite] = useState<string>();
+  const captureBadge = useCallback((image: string) => setSprite(image), []);
+  useEffect(() => {
+    const timeout = window.setTimeout(onComplete, 6000);
+    return () => window.clearTimeout(timeout);
+  }, [onComplete]);
+  return <div className="rank-celebration" key={name}>
     {sprite && <div className="rank-shower" aria-hidden="true">{Array.from({ length: 28 }, (_, i) =>
       <span className="rank-shower-piece" key={i} style={{
         left: `${(i * 37) % 100}%`,
@@ -61,9 +61,9 @@ export function RankCelebration() {
       } as CSSProperties} />
     )}</div>}
     <div className="rank-earned" role="status">
-      <MineralBadge name={earned.tier} color={earned.color} onSnapshot={captureBadge} />
+      <MineralBadge name={name} color={color} onSnapshot={captureBadge} />
       <p className="eyebrow">NEW RANK</p>
-      <strong style={{ color: earned.color }}>{earned.tier}</strong>
+      <strong style={{ color }}>{name}</strong>
     </div>
   </div>;
 }

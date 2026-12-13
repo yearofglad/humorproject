@@ -100,3 +100,29 @@
 
 .profile-form textarea { width: 100%; min-height: 86px; padding: 10px 12px; border: 1px solid var(--line); background: white; font: inherit; font-size: 14px; line-height: 1.6; resize: vertical; }
 .profile-bio { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; line-height: 1.7; margin-top: 16px; }
+
+.demo-toolbar { display: flex; align-items: end; justify-content: space-between; gap: 20px; flex-wrap: wrap; margin-bottom: 22px; }
+.demo-toolbar h1 { font-size: 32px; }
+.demo-toolbar label { display: grid; gap: 6px; font-size: 12px; }
+.demo-toolbar select { padding: 9px 12px; border: 1px solid var(--line); background: white; font: inherit; font-size: 13px; }
+.demo-account { display: flex; justify-content: space-between; align-items: center; gap: 16px; border: 1px solid var(--line); padding: 10px 16px; margin-bottom: 16px; }
+.demo-account .member-rank-identity, .demo-profile .member-rank-identity { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.demo-account .floating-mineral { width: 42px; height: 42px; }
+.demo-hint { color: var(--accent); font-size: 13px; margin-bottom: 18px; }
+.demo-switcher { margin: 0 auto 24px; max-width: 660px; }
+.demo-switcher button { position: relative; z-index: 1; font: inherit; font-size: 12px; padding: 10px 6px; background: transparent; border: 0; }
+.demo-switcher button[aria-current] { color: white; }
+.demo-filters { margin-bottom: 20px; }
+.demo-filters button { border: 1px solid var(--line); padding: 8px 12px; font-size: 13px; }
+.demo-filters button[aria-current] { background: var(--accent); color: white; border-color: var(--accent); }
+.demo-person { display: inline-flex; align-items: center; gap: 8px; text-align: left; background: transparent; border: 0; font-size: 12px; margin-bottom: 10px; }
+.demo-person:hover strong { text-decoration: underline; }
+.demo-avatar { display: inline-grid; place-items: center; flex-shrink: 0; width: 30px; height: 30px; background: var(--surface); border: 1px solid var(--line); font-family: var(--display); font-size: 18px; }
+.demo-voting { margin-top: auto; display: grid; gap: 10px; }
+.demo-voting .vote-buttons { flex-wrap: wrap; }
+.demo-more { margin-top: 24px; }
+.demo-matchup-photo { max-width: 600px; margin: 0 auto 24px; }
+.demo-profile { margin-inline: auto; }
+.demo-shell .caption-text { margin-bottom: 16px; }
+.demo-shell .caption-card .card-image { margin-bottom: 8px; }
+@media(max-width:640px) { .demo-toolbar { gap: 12px; } .demo-toolbar > div { width: 100%; } .demo-account { align-items: flex-start; padding: 10px; } .demo-account .member-rank-identity { gap: 6px; font-size: 12px; } .demo-switcher button { font-size: 10px; } }
