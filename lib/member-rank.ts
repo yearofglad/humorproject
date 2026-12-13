@@ -3,8 +3,8 @@ export const MEMBER_RANKS = [
   { name: "Gold", minimum: 50, color: "#a36c08" },
   { name: "Ruby", minimum: 150, color: "#c52d49" },
   { name: "Sapphire", minimum: 350, color: "#0033ff" },
-  { name: "Pearl", minimum: 700, color: "#a25c89" },
-  { name: "Diamond", minimum: 1000, color: "#087b88" },
+  { name: "Pearl", minimum: 700, color: "#cf4b91" },
+  { name: "Diamond", minimum: 1000, color: "#008da8" },
 ] as const;
 
 export function memberRank(entries: number, ratings: number, matchups: number) {
