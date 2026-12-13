@@ -159,8 +159,7 @@ export function MineralBadge({ name, color }: { name: string; color: string }) {
         gl.enableVertexAttribArray(location);
         gl.vertexAttribPointer(location, 3, gl.FLOAT, false, 0, 0);
       }
-      const materialColor = name === "Diamond" ? "#27dcf2" : name === "Pearl" ? "#f6a6cf" : name === "Silver" ? "#adb9cc" : color;
-      const rgb = [1, 3, 5].map(offset => parseInt(materialColor.slice(offset, offset + 2), 16) / 255);
+      const rgb = [1, 3, 5].map(offset => parseInt(color.slice(offset, offset + 2), 16) / 255);
       gl.uniform3f(gl.getUniformLocation(program, "color"), rgb[0], rgb[1], rgb[2]);
       gl.uniform1f(gl.getUniformLocation(program, "crystal"), 1);
       gl.uniform1f(gl.getUniformLocation(program, "phase"), name.length * 0.8);
