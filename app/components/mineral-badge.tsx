@@ -81,8 +81,23 @@ function mineralMesh(tier: string) {
         face(point(row + 1, col), point(row, col + 1), point(row + 1, col + 1));
       }
     }
+  } else if (tier === "Diamond") {
+    const sides = 8;
+    const ring = (radius: number, height: number): Point[] => Array.from({ length: sides }, (_, i) => {
+      const angle = i * Math.PI * 2 / sides;
+      return [Math.cos(angle) * radius, height, Math.sin(angle) * radius];
+    });
+    const table = ring(0.4, 0.48);
+    const girdle = ring(0.78, 0.12);
+    for (let i = 0; i < sides; i++) {
+      const next = (i + 1) % sides;
+      face([0, 0.48, 0], table[next], table[i]);
+      face(table[i], table[next], girdle[i]);
+      face(table[next], girdle[next], girdle[i]);
+      face([0, -0.78, 0], girdle[i], girdle[next]);
+    }
   } else {
-    const sides = tier === "Diamond" ? 8 : 6;
+    const sides = 6;
     const ring: Point[] = Array.from({ length: sides }, (_, i) => {
       const angle = i * Math.PI * 2 / sides;
       return [Math.cos(angle) * 0.52, 0, Math.sin(angle) * 0.52];
@@ -139,7 +154,7 @@ export function MineralBadge({ name, color }: { name: string; color: string }) {
         gl.enableVertexAttribArray(location);
         gl.vertexAttribPointer(location, 3, gl.FLOAT, false, 0, 0);
       }
-      const materialColor = name === "Pearl" ? "#ead9e4" : name === "Silver" ? "#adb9cc" : color;
+      const materialColor = name === "Diamond" ? "#b4e6f5" : name === "Pearl" ? "#ead9e4" : name === "Silver" ? "#adb9cc" : color;
       const rgb = [1, 3, 5].map(offset => parseInt(materialColor.slice(offset, offset + 2), 16) / 255);
       gl.uniform3f(gl.getUniformLocation(program, "color"), rgb[0], rgb[1], rgb[2]);
       gl.uniform1f(gl.getUniformLocation(program, "crystal"), 1);
