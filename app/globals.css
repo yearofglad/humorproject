@@ -56,7 +56,7 @@
 .badge-guide p { font-size: 13px; line-height: 1.8; margin-bottom: 12px; }
 
 .floating-mineral { position: relative; display: inline-block; width: 84px; height: 84px; flex-shrink: 0; }
-.mineral-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mineral-canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
 .mineral-fallback { position: absolute; inset: 0; display: grid; place-items: center; font-size: 42px; }
 .mineral-hidden { visibility: hidden; }
 .mineral-shadow { position: absolute; bottom: 1px; left: 30%; width: 40%; height: 5px; background: currentColor; opacity: .12; filter: blur(3px); }

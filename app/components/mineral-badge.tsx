@@ -16,7 +16,7 @@ void main() {
   float c = cos(angle);
   float s = sin(angle);
   mat3 turn = mat3(c, 0., -s, 0., 1., 0., s, 0., c);
-  float tilt = 0.22;
+  float tilt = 0.22 + sin(time * 0.8 + phase) * 0.09;
   mat3 lean = mat3(1., 0., 0., 0., cos(tilt), sin(tilt), 0., -sin(tilt), cos(tilt));
   vec3 p = lean * turn * position;
   surfaceNormal = lean * turn * normal;
@@ -39,7 +39,9 @@ void main() {
   vec3 lit = color * (0.48 + diffuse * 0.65);
   lit += vec3(shine * (0.18 + crystal * 0.48));
   float rim = pow(1. - abs(n.z), 3.) * crystal * 0.15;
-  gl_FragColor = vec4(lit + rim, 1.);
+  float checker = mod(gl_FragCoord.x + gl_FragCoord.y, 2.);
+  vec3 dithered = lit + rim + (checker - 0.5) / 14.;
+  gl_FragColor = vec4(floor(clamp(dithered, 0., 1.) * 14. + 0.5) / 14., 1.);
 }`;
 
 function mineralMesh(tier: string) {
@@ -56,7 +58,7 @@ function mineralMesh(tier: string) {
     for (let i = 0; i < 3; i++) normals.push(...n.map(value => value / length));
   }
   if (metal) {
-    const sides = 16;
+    const sides = 10;
     const ring = (i: number, z: number): Point => {
       const angle = i * Math.PI * 2 / sides;
       return [Math.cos(angle) * 0.72, Math.sin(angle) * 0.72, z];
@@ -71,12 +73,12 @@ function mineralMesh(tier: string) {
     }
   } else if (tier === "Pearl") {
     const point = (latitude: number, longitude: number): Point => {
-      const theta = latitude * Math.PI / 12;
-      const phi = longitude * Math.PI * 2 / 20;
+      const theta = latitude * Math.PI / 6;
+      const phi = longitude * Math.PI * 2 / 10;
       return [0.7 * Math.sin(theta) * Math.cos(phi), 0.7 * Math.cos(theta), 0.7 * Math.sin(theta) * Math.sin(phi)];
     };
-    for (let row = 0; row < 12; row++) {
-      for (let col = 0; col < 20; col++) {
+    for (let row = 0; row < 6; row++) {
+      for (let col = 0; col < 10; col++) {
         face(point(row, col), point(row, col + 1), point(row + 1, col));
         face(point(row + 1, col), point(row, col + 1), point(row + 1, col + 1));
       }
@@ -164,7 +166,7 @@ export function MineralBadge({ name, color }: { name: string; color: string }) {
       gl.clearColor(0, 0, 0, 0);
       const draw = (now: number) => {
         if (visible && !document.hidden && !lost) {
-          const size = Math.round(element.clientWidth * Math.min(window.devicePixelRatio || 1, 2));
+          const size = Math.max(24, Math.round(element.clientWidth * 0.6));
           if (element.width !== size || element.height !== size) {
             element.width = size;
             element.height = size;
