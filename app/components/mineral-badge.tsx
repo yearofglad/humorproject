@@ -1,0 +1,166 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+
+type Point = [number, number, number];
+
+const vertexSource = `
+attribute vec3 position;
+attribute vec3 normal;
+uniform float time;
+uniform float phase;
+varying vec3 surfaceNormal;
+varying vec3 surfacePosition;
+void main() {
+  float angle = time * 0.35 + phase;
+  float c = cos(angle);
+  float s = sin(angle);
+  mat3 turn = mat3(c, 0., -s, 0., 1., 0., s, 0., c);
+  float tilt = 0.22;
+  mat3 lean = mat3(1., 0., 0., 0., cos(tilt), sin(tilt), 0., -sin(tilt), cos(tilt));
+  vec3 p = lean * turn * position;
+  surfaceNormal = lean * turn * normal;
+  surfacePosition = p;
+  p.y += sin(time * 1.3 + phase) * 0.075;
+  gl_Position = vec4(p.x * 0.78, p.y * 0.78, p.z * 0.3, 1.);
+}`;
+
+const fragmentSource = `
+precision mediump float;
+uniform vec3 color;
+uniform float crystal;
+varying vec3 surfaceNormal;
+varying vec3 surfacePosition;
+void main() {
+  vec3 n = normalize(surfaceNormal);
+  vec3 light = normalize(vec3(-0.6, 0.9, 1.4));
+  float diffuse = max(dot(n, light), 0.);
+  float shine = pow(max(dot(reflect(-light, n), vec3(0.,0.,1.)), 0.), 24.);
+  vec3 lit = color * (0.48 + diffuse * 0.65);
+  lit += vec3(shine * (0.18 + crystal * 0.48));
+  float rim = pow(1. - abs(n.z), 3.) * crystal * 0.15;
+  gl_FragColor = vec4(lit + rim, 1.);
+}`;
+
+function mineralMesh(tier: string) {
+  const rock = tier === "Pebble" || tier === "Slate";
+  const sides = tier === "Diamond" ? 8 : 6;
+  const ring: Point[] = Array.from({ length: sides }, (_, i) => {
+    const angle = i * Math.PI * 2 / sides;
+    const radius = rock ? 0.68 + Math.sin(i * 4.7) * 0.1 : 0.48;
+    return [Math.cos(angle) * radius, rock ? Math.sin(i * 2.3) * 0.12 : 0, Math.sin(angle) * radius];
+  });
+  const top: Point = rock ? [0.12, tier === "Slate" ? 0.3 : 0.48, 0] : [0, 0.95, 0];
+  const bottom: Point = [0, rock ? -0.4 : -0.78, 0];
+  const positions: number[] = [];
+  const normals: number[] = [];
+  function face(a: Point, b: Point, c: Point) {
+    const u = b.map((v, i) => v - a[i]);
+    const v = c.map((value, i) => value - a[i]);
+    const n = [u[1]*v[2]-u[2]*v[1], u[2]*v[0]-u[0]*v[2], u[0]*v[1]-u[1]*v[0]];
+    const length = Math.hypot(...n);
+    positions.push(...a, ...b, ...c);
+    for (let i = 0; i < 3; i++) normals.push(...n.map(value => value / length));
+  }
+  for (let i = 0; i < sides; i++) {
+    const next = (i + 1) % sides;
+    face(top, ring[next], ring[i]);
+    face(bottom, ring[i], ring[next]);
+  }
+  return { positions: new Float32Array(positions), normals: new Float32Array(normals), rock };
+}
+
+export function MineralBadge({ name, color }: { name: string; color: string }) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const element = canvas.current;
+    if (!element) return;
+    const gl = element.getContext("webgl", { alpha: true, antialias: true, premultipliedAlpha: false });
+    if (!gl) return;
+    const shaders: WebGLShader[] = [];
+    const buffers: WebGLBuffer[] = [];
+    const program = gl.createProgram();
+    if (!program) return;
+    let frame = 0;
+    let visible = true;
+    let lost = false;
+    function compile(type: number, source: string) {
+      const shader = gl!.createShader(type);
+      if (!shader) return null;
+      shaders.push(shader);
+      gl!.shaderSource(shader, source);
+      gl!.compileShader(shader);
+      return gl!.getShaderParameter(shader, gl!.COMPILE_STATUS) ? shader : null;
+    }
+    const vertex = compile(gl.VERTEX_SHADER, vertexSource);
+    const fragment = compile(gl.FRAGMENT_SHADER, fragmentSource);
+    if (vertex && fragment) {
+      gl.attachShader(program, vertex);
+      gl.attachShader(program, fragment);
+      gl.linkProgram(program);
+    }
+    const linked = Boolean(vertex && fragment && gl.getProgramParameter(program, gl.LINK_STATUS));
+    if (linked) {
+      gl.useProgram(program);
+      const mesh = mineralMesh(name);
+      for (const [attribute, data] of [["position", mesh.positions], ["normal", mesh.normals]] as const) {
+        const buffer = gl.createBuffer();
+        if (buffer) buffers.push(buffer);
+        gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+        gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+        const location = gl.getAttribLocation(program, attribute);
+        gl.enableVertexAttribArray(location);
+        gl.vertexAttribPointer(location, 3, gl.FLOAT, false, 0, 0);
+      }
+      const rgb = [1, 3, 5].map(offset => parseInt(color.slice(offset, offset + 2), 16) / 255);
+      gl.uniform3f(gl.getUniformLocation(program, "color"), rgb[0], rgb[1], rgb[2]);
+      gl.uniform1f(gl.getUniformLocation(program, "crystal"), mesh.rock ? 0 : 1);
+      gl.uniform1f(gl.getUniformLocation(program, "phase"), name.length * 0.8);
+      const time = gl.getUniformLocation(program, "time");
+      gl.enable(gl.DEPTH_TEST);
+      gl.clearColor(0, 0, 0, 0);
+      const draw = (now: number) => {
+        if (visible && !document.hidden && !lost) {
+          const size = Math.round(element.clientWidth * Math.min(window.devicePixelRatio || 1, 2));
+          if (element.width !== size || element.height !== size) {
+            element.width = size;
+            element.height = size;
+            gl.viewport(0, 0, size, size);
+          }
+          gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+          gl.uniform1f(time, now / 1000);
+          gl.drawArrays(gl.TRIANGLES, 0, mesh.positions.length / 3);
+          element.dataset.ready = "true";
+        }
+        if (!lost) frame = requestAnimationFrame(draw);
+      };
+      frame = requestAnimationFrame(draw);
+    }
+    const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; });
+    observer.observe(element);
+    const onLoss = (event: Event) => {
+      event.preventDefault();
+      lost = true;
+      cancelAnimationFrame(frame);
+      setReady(false);
+    };
+    element.addEventListener("webglcontextlost", onLoss);
+    // Readiness is applied after the first rendered frame so the fallback stays visible until then.
+    const check = requestAnimationFrame(() => setReady(linked));
+    return () => {
+      cancelAnimationFrame(check);
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      element.removeEventListener("webglcontextlost", onLoss);
+      buffers.forEach(buffer => gl.deleteBuffer(buffer));
+      shaders.forEach(shader => gl.deleteShader(shader));
+      gl.deleteProgram(program);
+    };
+  }, [name, color]);
+  return <span className="floating-mineral" style={{ color }} aria-hidden="true">
+    <span className={ready ? "mineral-fallback mineral-hidden" : "mineral-fallback"}>◆</span>
+    <canvas ref={canvas} className={ready ? "mineral-canvas" : "mineral-canvas mineral-hidden"} />
+    <span className="mineral-shadow" />
+  </span>;
+}

@@ -1,3 +1,4 @@
+import { MineralBadge } from "@/app/components/mineral-badge";
 import { MemberProgress } from "@/app/components/member-progress";
 import { MEMBER_RANKS } from "@/lib/member-rank";
 import { memberProgress } from "@/lib/member-progress";
@@ -31,7 +32,7 @@ export default async function ProfilePage() {
       <h2 id="badge-guide-heading">Badges &amp; name colors</h2>
       <p>Your points determine your badge and the color of your name on your profile, challenge entries, recent ratings, and Taste Twins.</p>
       <p>Each weekly challenge entry earns 30 points. Your first 100 caption ratings earn 1 point each. Your first 100 matchup picks earn 2 points each. Changing a vote adds no points. Your earlier activity counts too.</p>
-      <ol className="mineral-tiers">{MEMBER_RANKS.map(tier => <li key={tier.name} aria-current={rank?.tier.name === tier.name ? "step" : undefined}><span style={{ color: tier.color }}>◆ {tier.name}</span><span>{tier.minimum} points</span></li>)}</ol>
+      <ol className="mineral-tiers">{MEMBER_RANKS.map(tier => <li key={tier.name} aria-current={rank?.tier.name === tier.name ? "step" : undefined}><MineralBadge name={tier.name} color={tier.color} /><span style={{ color: tier.color }}>{tier.name}</span><span>{tier.minimum} points</span></li>)}</ol>
     </section>
   </main>;
 }
