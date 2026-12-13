@@ -8,7 +8,7 @@ export async function MemberProgress({ userId, detailed = false }: { userId: str
   const { tier, next, score } = progress;
   return <section className="member-progress" aria-label="Your rank and weekly goals">
     <div className="member-rank-heading">
-      <div>{detailed ? <MineralBadge name={tier.name} color={tier.color} /> : <span className="mineral-badge" style={{ color: tier.color }} aria-hidden="true">◆</span>}<strong style={{ color: tier.color }}>{tier.name}</strong><span className="muted">{score} points</span></div>
+      <div className="member-rank-identity"><MineralBadge name={tier.name} color={tier.color} /><strong style={{ color: tier.color }}>{tier.name}</strong><span className="muted">{score} points</span></div>
       <Link className="inline-link" href={detailed ? "/weekly" : "/profile"}>{detailed ? "Weekly standings →" : "Your rank →"}</Link>
     </div>
     {detailed && (next ? <><progress aria-label={`Progress to ${next.name}`} value={score - tier.minimum} max={next.minimum - tier.minimum}/><p className="field-help">{next.minimum - score} points to {next.name}</p></> : <p className="field-help">Diamond reached.</p>)}

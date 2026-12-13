@@ -35,7 +35,6 @@
 .member-progress { border: 1px solid var(--foreground, #171717); padding: 18px; margin: 0 0 24px; }
 .member-rank-heading, .member-rank-heading > div, .weekly-goal-heading { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .member-rank-heading, .weekly-goal-heading { justify-content: space-between; }
-.mineral-badge { font-size: 30px; line-height: 1; text-shadow: 2px 2px 0 #0033ff18; }
 .member-progress progress { display: block; width: 100%; height: 7px; margin: 12px 0 6px; accent-color: #0033ff; }
 .weekly-goal-heading { margin-top: 16px; }
 .weekly-goal-heading h2 { font-size: 21px; margin: 0; }
@@ -63,3 +62,15 @@
 .mineral-shadow { position: absolute; bottom: 1px; left: 30%; width: 40%; height: 5px; background: currentColor; opacity: .12; filter: blur(3px); }
 .mineral-tiers .floating-mineral { align-self: center; }
 .mineral-tiers li { text-align: center; }
+
+
+.member-rank-heading { display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; }
+.member-rank-heading > .member-rank-identity { grid-column: 2; display: flex; align-items: center; justify-content: center; flex-wrap: nowrap; gap: 10px; line-height: 1.3; }
+.member-rank-identity .floating-mineral { width: 42px; height: 42px; }
+.member-rank-identity .mineral-fallback { font-size: 24px; }
+.member-rank-identity strong, .member-rank-identity .muted { white-space: nowrap; }
+.member-rank-heading > .inline-link { justify-self: end; text-align: right; }
+@media(max-width: 640px) {
+  .member-rank-heading { display: flex; flex-direction: column; justify-content: center; gap: 8px; }
+  .member-rank-heading > .inline-link { text-align: center; }
+}
