@@ -34,10 +34,13 @@ varying vec3 surfacePosition;
 void main() {
   vec3 n = normalize(surfaceNormal);
   vec3 light = normalize(vec3(-0.6, 0.9, 1.4));
-  float diffuse = floor(max(dot(n, light), 0.) * 4. + 0.5) / 4.;
-  float shine = pow(max(dot(reflect(-light, n), vec3(0.,0.,1.)), 0.), 48.);
-  vec3 lit = color * (0.72 + diffuse * 0.58);
-  lit += vec3(step(0.4, shine) * (0.3 + crystal * 0.35));
+  float diffuse = max(dot(n, light), 0.);
+  float shine = pow(max(dot(reflect(-light, n), vec3(0.,0.,1.)), 0.), 12.);
+  vec3 shadowTint = vec3(0.78, 0.76, 1.05);
+  vec3 lightTint = vec3(1.12, 1.06, 0.84);
+  vec3 lighting = mix(shadowTint, lightTint, smoothstep(0., 0.85, diffuse));
+  vec3 lit = color * lighting * (0.82 + diffuse * 0.35);
+  lit += vec3(1., 0.93, 0.7) * shine * (0.2 + crystal * 0.28);
   float rim = pow(1. - abs(n.z), 3.) * crystal * 0.08;
   float checker = mod(gl_FragCoord.x + gl_FragCoord.y, 2.);
   vec3 dithered = lit + rim + (checker - 0.5) / 14.;
