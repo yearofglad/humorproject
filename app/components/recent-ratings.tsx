@@ -20,7 +20,7 @@ export async function RecentRatings({ viewerId }: { viewerId?: string }) {
     <h2 id="recent-ratings-heading">Recent ratings</h2>
     {error ? <p className="muted">Ratings unavailable. <Link className="inline-link" href="/">Retry</Link></p> : ratings.length ?
       <ul>{ratings.map((rating, index) => <li key={`${rating.caption_id}-${index}`}>
-        <div className="rating-identity"><RatingAvatar src={profiles.get(rating.user_id)?.avatar} /><div className="rating-attribution"><span className="rating-name" style={{color:profiles.get(rating.user_id)?.color}} title={profiles.get(rating.user_id)?.tier}>{profiles.get(rating.user_id)?.name || "Member"}</span><span className={`rating-reaction ${rating.value === 1 ? "rating-liked" : ""}`}>{rating.value === 1 ? "Liked this caption" : "Disliked this caption"}</span></div></div>
+        <div className="rating-identity"><Link href={`/users/${rating.user_id}`} aria-label={`View ${profiles.get(rating.user_id)?.name || "member"} profile`}><RatingAvatar src={profiles.get(rating.user_id)?.avatar} /></Link><div className="rating-attribution"><Link href={`/users/${rating.user_id}`} className="rating-name" style={{color:profiles.get(rating.user_id)?.color}} title={profiles.get(rating.user_id)?.tier}>{profiles.get(rating.user_id)?.name || "Member"}</Link><span className={`rating-reaction ${rating.value === 1 ? "rating-liked" : ""}`}>{rating.value === 1 ? "Liked this caption" : "Disliked this caption"}</span></div></div>
         <Link href={`/captions/${rating.caption_id}`}>{rating.captions.content}</Link>
       </li>)}</ul> : <p className="muted">No ratings yet.</p>}
   </aside>;

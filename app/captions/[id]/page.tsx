@@ -1,3 +1,5 @@
+import { createAdminClient } from "@/lib/supabase/admin";
+import { socialProfiles } from "@/lib/social-profiles";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { currentUser } from "@/lib/profile";
@@ -15,6 +17,10 @@ export default async function CaptionPage({ params, searchParams }: { params: Pr
   if (error) throw new Error("Caption unavailable");
   if (!data) notFound();
   const caption = data as unknown as FeedCaption;
+  const authorResult = caption.generation_id ? await createAdminClient().from("captions")
+    .select("generations!inner(user_id), images!inner(is_published)").eq("id", id).eq("is_listed", true).eq("images.is_published", true).maybeSingle() : null;
+  const authorId = (authorResult?.data as unknown as { generations: { user_id: string } } | null)?.generations.user_id;
+  const author = authorId ? (await socialProfiles([authorId])).get(authorId) : undefined;
   const vote = user ? await supabase.from("caption_votes").select("value").eq("caption_id", id).eq("user_id", user.id).maybeSingle() : null;
   let likes: number | undefined;
   try { likes = (await captionLikes([id])).get(id); } catch { /* Reading and rating still work while totals recover. */ }
@@ -26,6 +32,7 @@ export default async function CaptionPage({ params, searchParams }: { params: Pr
   return <main className="page-shell narrow"><Link className="inline-link" href="/">← Back to the gallery</Link>
     {published==="1"&&generation?.data&&<div className="publish-success" role="status"><h1>Your caption is published</h1><p>It’s now in the gallery and ready to share.</p></div>}
     {vote?.error && <p className="notice" role="alert">We couldn’t load your rating. Refresh before rating again.</p>}
+    {author && <Link className="caption-author inline-link" style={{color:author.color}} href={`/users/${authorId}`}>Caption by {author.name} →</Link>}
     <div className="single-caption"><CaptionCard key={`${id}-${vote?.data?.value ?? 0}-${likes ?? "unknown"}`} caption={caption} signedIn={Boolean(user) && !vote?.error} vote={vote?.data?.value} likes={likes} /></div>
     {(caption.generation_id || caption.editorial_generation_id) && <section className="prompt-panel" id="prompt" aria-labelledby="prompt-heading">
       <h2 id="prompt-heading">Behind the caption</h2>

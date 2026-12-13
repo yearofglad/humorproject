@@ -2,6 +2,7 @@ import { MineralBadge } from "@/app/components/mineral-badge";
 import { MemberProgress } from "@/app/components/member-progress";
 import { MEMBER_RANKS } from "@/lib/member-rank";
 import { memberProgress } from "@/lib/member-progress";
+import Link from "next/link";
 import Image from "next/image";
 import { isComplete, requireProfile } from "@/lib/profile";
 import { createAuthClient } from "@/lib/supabase/server";
@@ -18,6 +19,7 @@ export default async function ProfilePage() {
   return <main className="page-shell narrow">
     <section className="intro">
       <h1>Your profile</h1>
+      <Link className="inline-link" href={`/users/${user.id}`}>View public profile →</Link>
       {!isComplete(profile) && <p className="intro-copy">Add your first and last name to continue.</p>}
     </section>
     <MemberProgress userId={user.id} detailed />
