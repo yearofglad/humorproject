@@ -110,6 +110,8 @@ Caption requests now load a weighted two-step chain, terms and grounding example
 
 ## Consumer sample workspace
 
-`/demo` uses fictional members and browser-only state. Populated gallery starts with 25 captions, six challenge entries (including Sam's fourth-place entry), saved ratings, and taste matches. Fresh start restores the original entry-publishing and one-vote rank-up scenario. Reset restores the selected setup. Neither setup creates production profiles, captions, votes, or reports.
+`/demo` uses fictional members and browser-only state. Populated gallery starts with 29 captions, six challenge entries (including Sam's fourth-place entry), saved ratings, and taste matches. Fresh start restores the original entry-publishing and one-vote rank-up scenario. Reset restores the selected setup. Neither setup creates production profiles, captions, votes, or reports.
 
-The sample and production report controls share `ReportDialog`; the sample submit handler only validates and stores a local report. Live reports still use the authenticated server action and database constraints. Sample browser state uses a separate v2 storage key, so older demo data cannot hide the new fixtures. Sample outputs do not call an AI provider and must be identified as sample data in recordings.
+The sample and production report controls share `ReportDialog`; the sample submit handler only validates and stores a local report. Live reports still use the authenticated server action and database constraints. Sample browser state uses a separate v3 storage key, so older demo data cannot hide the new fixtures. Sample outputs do not call an AI provider and must be identified as sample data in recordings.
+
+The consumer demo includes the full interaction audit in [Consumer demo parity](docs/consumer-demo-parity.md), including private drafts, profile editing, topic filters, paging, archived challenges, and account-state simulations.

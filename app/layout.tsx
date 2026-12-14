@@ -3,6 +3,7 @@ import { Poppins, Geist_Mono } from "next/font/google";
 import "@fontsource/redaction-35/700.css";
 import "./globals.css";
 import { Suspense } from "react";
+import { LiveChrome } from "./components/live-chrome";
 import { Navigation } from "./components/navigation";
 import { RankCelebration } from "./components/rank-celebration";
 import { SocialNav } from "./components/social-nav";
@@ -31,11 +32,11 @@ export default function RootLayout({ children, modal }: LayoutProps<"/">) {
       className={`${poppins.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <Suspense fallback={<div className="page-shell">The Humor Project</div>}><Navigation /></Suspense>
-        <SocialNav />
+        <LiveChrome><Suspense fallback={<div className="page-shell">The Humor Project</div>}><Navigation /></Suspense>
+        <SocialNav /></LiveChrome>
         {children}
         {modal}
-        <RankCelebration />
+        <LiveChrome><RankCelebration /></LiveChrome>
       </body>
     </html>
   );

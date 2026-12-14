@@ -5,7 +5,7 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import { REPORT_REASONS } from "@/lib/report-reasons";
 
 export type ReportState = { error?: string; success?: boolean };
-export function ReportDialog({ captionId, content, signedIn, close, submit, successMessage = "Report sent." }: { captionId: string; content: string; signedIn: boolean; close: () => void; submit: (previous: ReportState, form: FormData) => Promise<ReportState>; successMessage?: string }) {
+export function ReportDialog({ captionId, content, signedIn, close, submit, signIn, successMessage = "Report sent." }: { captionId: string; content: string; signedIn: boolean; close: () => void; submit: (previous: ReportState, form: FormData) => Promise<ReportState>; successMessage?: string; signIn?: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [reason, setReason] = useState("");
   const [state, action, pending] = useActionState(submit, {});
@@ -29,7 +29,7 @@ export function ReportDialog({ captionId, content, signedIn, close, submit, succ
         <div className="report-dialog-actions">
           <button type="button" className="button outline" disabled={pending} onClick={close}>Cancel</button>
           {signedIn ? <button className="button" disabled={pending}>{pending ? "Sending…" : "Send report"}</button>
-            : <Link className="button" href={`/login?next=${encodeURIComponent("/captions/" + captionId)}`}>Sign in to report</Link>}
+            : signIn ? <button type="button" className="button" onClick={signIn}>Sign in to report</button> : <Link className="button" href={`/login?next=${encodeURIComponent("/captions/" + captionId)}`}>Sign in to report</Link>}
         </div>
       </form>}
   </dialog>;

@@ -9,10 +9,11 @@ export const DEMO_USERS = [
   { id: "leo", name: "Leo Park", bio: "One more weekend in the city.", entries: 21, ratings: 70, matchups: 15 },
   { id: "alex", name: "Alex Morgan", bio: "Here for the captions. Staying for the competition.", entries: 24, ratings: 100, matchups: 100 },
 ];
-export type DemoCaption = { id: string; userId: string; text: string; photo: string; challenge: boolean };
+export type DemoCaption = { id: string; userId: string; text: string; photo: string; challenge: boolean; week?: "current" | "previous"; topic?: "campus" | "dorm" | "city"; edited?: boolean; human?: boolean; prompt?: string };
 export type DemoVote = { userId: string; captionId: string; value: number };
 export type DemoReport = { userId: string; captionId: string; reason: string; details: string };
-export type DemoState = { reports: DemoReport[]; captions: DemoCaption[]; votes: DemoVote[]; picks: Record<string, string>; bios: Record<string, string> };
+export type DemoDraft = { id: string; createdAt?: number; userId: string; text: string; saved: string; photo: string; topic: "campus" | "dorm" | "city"; context: string; challenge: boolean; publishedId?: string };
+export type DemoState = { drafts: DemoDraft[]; names: Record<string,string>; avatars: Record<string,string>; banned: string[]; closed: boolean; pairPicks: Record<string,string>; reports: DemoReport[]; captions: DemoCaption[]; votes: DemoVote[]; picks: Record<string, string>; bios: Record<string, string> };
 export function initialDemo(): DemoState {
   const captions: DemoCaption[] = [
     { id: "c1", userId: "jules", photo: "butler", challenge: false, text: "Found a quiet floor. My deadlines followed me upstairs." },
@@ -37,23 +38,23 @@ export function initialDemo(): DemoState {
       votes.push({ userId: user.id, captionId: caption.id, value });
     }
   }
-  return { reports: [], captions, votes, picks: { jules: "c4", mina: "c5", imani: "c5", leo: "c4", alex: "c4" }, bios: Object.fromEntries(DEMO_USERS.map(user => [user.id, user.bio])) };
+  return { drafts: [], names: Object.fromEntries(DEMO_USERS.map(u=>[u.id,u.name])), avatars: {}, banned: [], closed: false, pairPicks: {}, reports: [], captions, votes, picks: { jules: "c4", mina: "c5", imani: "c5", leo: "c4", alex: "c4" }, bios: Object.fromEntries(DEMO_USERS.map(user => [user.id, user.bio])) };
 }
 export function demoRank(state: DemoState, userId: string) {
   const user = DEMO_USERS.find(user => user.id === userId)!;
-  const newEntry = state.captions.some(caption => caption.userId === userId && caption.challenge && caption.id.startsWith("entry-"));
-  return memberRank(user.entries + Number(newEntry), user.ratings + state.votes.filter(vote => vote.userId === userId).length, user.matchups + Number(Boolean(state.picks[userId])));
+  const newEntry = state.captions.some(caption => caption.userId === userId && caption.challenge && caption.week !== "previous" && caption.id.startsWith("entry-"));
+  return memberRank(user.entries + Number(newEntry), user.ratings + state.votes.filter(vote => vote.userId === userId).length, user.matchups + Number(Boolean(state.picks[userId])) + Object.keys(state.pairPicks).filter(key=>key.startsWith(userId+":")).length, state.banned.includes(userId));
 }
 export function demoRate(state: DemoState, userId: string, captionId: string, value: number): DemoState {
   const caption = state.captions.find(item => item.id === captionId);
-  if (!caption || caption.userId === userId || ![1, -1].includes(value)) return state;
+  if (!caption || caption.human || state.banned.includes(userId) || (caption.challenge && (state.closed || caption.week === "previous")) || caption.userId === userId || !DEMO_USERS.some(u=>u.id===userId) || ![1, -1].includes(value)) return state;
   return { ...state, votes: [...state.votes.filter(vote => vote.userId !== userId || vote.captionId !== captionId), { userId, captionId, value }] };
 }
 export function demoLikes(state: DemoState, captionId: string) {
   return state.votes.filter(vote => vote.captionId === captionId && vote.value === 1).length;
 }
-export function demoStandings(state: DemoState) {
-  return state.captions.filter(caption => caption.challenge).sort((a, b) => demoLikes(state, b.id) - demoLikes(state, a.id) || state.captions.indexOf(a) - state.captions.indexOf(b));
+export function demoStandings(state: DemoState, week: "current" | "previous" = "current") {
+  return state.captions.filter(caption => caption.challenge && (caption.week || "current") === week).sort((a, b) => demoLikes(state, b.id) - demoLikes(state, a.id) || state.captions.indexOf(a) - state.captions.indexOf(b));
 }
 export function demoTwins(state: DemoState, userId: string) {
   const own = state.votes.filter(vote => vote.userId === userId);
@@ -103,12 +104,59 @@ export function showcaseDemo(): DemoState {
     for(const id of ["jules","leo"]) state=demoRate(state,id,vote.captionId,vote.value);
     state=demoRate(state,"imani",vote.captionId,-vote.value);
   }
+  const archived: DemoCaption[]=[
+    {id:"past-1",userId:"jules",photo:"central-park",challenge:true,week:"previous",text:"Nature has no Wi-Fi. I checked twice."},
+    {id:"past-2",userId:"mina",photo:"central-park",challenge:true,week:"previous",text:"My reading list came on this walk uninvited."},
+    {id:"past-3",userId:"alex",photo:"central-park",challenge:true,week:"previous",text:"This counts as my campus visit to the Midwest."},
+  ];
+  state={...state,captions:[...archived,...state.captions,{id:"human-1",userId:"alex",photo:"dorm",challenge:false,human:true,text:"Great Wi-Fi password. Terrible Wi-Fi location."}],votes:[...state.votes,
+    {userId:"mina",captionId:"past-1",value:1},{userId:"leo",captionId:"past-1",value:1},{userId:"imani",captionId:"past-1",value:1},
+    {userId:"jules",captionId:"past-2",value:1},{userId:"alex",captionId:"past-2",value:1},{userId:"leo",captionId:"past-3",value:1},
+  ]};
+  state={...state,drafts:[
+    {id:"sample-private",userId:"sam",text:"The reading list followed me outside.",saved:"The reading list followed me outside.",photo:"central-park",topic:"city",context:"A study break in Central Park",challenge:false},
+    {id:"sample-published",userId:"sam",text:state.captions.find(c=>c.id==="c9")!.text,saved:state.captions.find(c=>c.id==="c9")!.text,photo:"central-park",topic:"city",context:"A study break",challenge:false,publishedId:"c9"},
+  ]};
   return state;
 }
 export function demoReport(state: DemoState, userId: string, captionId: string, reason: string, details: string) {
   const text=details.trim();
-  if(!DEMO_USERS.some(user=>user.id===userId)||!state.captions.some(c=>c.id===captionId)||!Object.hasOwn(REPORT_REASONS,reason)||text.length>1000||(reason==="other"&&!text))
+  if(state.banned.includes(userId)||!DEMO_USERS.some(user=>user.id===userId)||!state.captions.some(c=>c.id===captionId)||!Object.hasOwn(REPORT_REASONS,reason)||text.length>1000||(reason==="other"&&!text))
     return {state,error:"Choose a reason. Add details if you select Something else."};
   if(state.reports.some(report=>report.userId===userId&&report.captionId===captionId))return {state};
   return {state:{...state,reports:[...state.reports,{userId,captionId,reason,details:text}]}};
+}
+
+export function demoTopic(caption: DemoCaption) {
+  return caption.topic || (caption.photo === "dorm" ? "dorm" : caption.photo === "butler" ? "campus" : "city");
+}
+export function demoPairs(state: DemoState) {
+  const pairs: [DemoCaption, DemoCaption][] = [];
+  const eligible=state.captions.filter(c=>!c.human);
+  for(let a=0;a<eligible.length;a++)for(let b=a+1;b<eligible.length;b++)if(eligible[a].photo===eligible[b].photo)
+    pairs.push([eligible[a],eligible[b]].sort((x,y)=>x.id.localeCompare(y.id)) as [DemoCaption,DemoCaption]);
+  return pairs;
+}
+export function demoPick(state: DemoState, userId: string, pair: [DemoCaption,DemoCaption], winner: string) {
+  if(state.banned.includes(userId)||!DEMO_USERS.some(u=>u.id===userId)||pair[0].id===pair[1].id||pair.some(c=>c.human||!state.captions.some(saved=>saved.id===c.id&&saved.photo===c.photo))||pair[0].photo!==pair[1].photo||!pair.some(c=>c.id===winner))return state;
+  const ids=pair.map(c=>c.id).sort();
+  if(ids[0]==="c4"&&ids[1]==="c5")return {...state,picks:{...state.picks,[userId]:winner}};
+  return {...state,pairPicks:{...state.pairPicks,[userId+":"+ids.join(":")]:winner}};
+}
+export function demoPublish(state: DemoState, userId: string, draft: DemoDraft) {
+  if(state.banned.includes(userId)||draft.userId!==userId||!state.drafts.some(d=>d.id===draft.id&&d.userId===userId))return {state,error:"Draft unavailable."};
+  const stored=state.drafts.find(d=>d.id===draft.id)!;
+  if(stored.publishedId)return {state,id:stored.publishedId};
+  if(!draft.text.trim()||draft.text.trim().length>240)return {state,error:"Use a caption between 1 and 240 characters."};
+    if(draft.challenge&&(state.closed||state.captions.some(c=>c.userId===userId&&c.challenge&&c.week!=="previous")))return {state,error:state.closed?"That challenge has closed.":"You already entered this week."};
+  const id=draft.challenge?`entry-${userId}`:`published-${draft.id}`;
+  const caption: DemoCaption={id,userId,text:draft.text.trim(),photo:draft.photo,topic:draft.topic,challenge:draft.challenge,edited:true,prompt:`Sample caption prompt. Topic: ${draft.topic}. Situation: ${draft.context || "None"}. Write one caption under 240 characters.`};
+  return {state:{...state,captions:[...state.captions,caption],drafts:state.drafts.map(d=>d.id===draft.id?{...draft,saved:draft.text,publishedId:id}:d)},id};
+}
+export function demoGoals(state: DemoState,userId: string) {
+  return [
+    {label:"Enter the weekly photo challenge",count:Number(state.captions.some(c=>c.userId===userId&&c.challenge&&c.week!=="previous")),target:1,section:"Weekly challenge"},
+    {label:"Rate five captions",count:Math.min(5,state.votes.filter(v=>v.userId===userId).length),target:5,section:"Gallery"},
+    {label:"Pick three matchup winners",count:Math.min(3,Number(Boolean(state.picks[userId]))+Object.keys(state.pairPicks).filter(k=>k.startsWith(userId+":")).length),target:3,section:"Matchups"},
+  ];
 }
