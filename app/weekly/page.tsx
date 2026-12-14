@@ -15,7 +15,7 @@ export default async function WeeklyPage({searchParams}:{searchParams:Promise<{w
  const current=await currentChallenge();
  let challenge:WeeklyChallenge|undefined=current;
  if(window.key!==current.week_start){
-  const archived=await db.from("weekly_challenges").select("week_start,image_id,starts_at,ends_at").eq("week_start",window.key).maybeSingle();
+  const archived=await db.from("weekly_challenges").select("week_start,image_id,starts_at,ends_at,closed_at").eq("week_start",window.key).maybeSingle();
   if(archived.error)throw new Error("Challenge unavailable");
   if(archived.data){const photo=await db.from("images").select("url,description").eq("id",archived.data.image_id).eq("is_published",true).maybeSingle();challenge=photo.data?{...archived.data,image:photo.data}:undefined;}else challenge=undefined;
  }
@@ -35,11 +35,11 @@ export default async function WeeklyPage({searchParams}:{searchParams:Promise<{w
   socialProfiles(rankings.map(r=>r.user_id))
  ]);
  const content=new Map(contents.data?.map(c=>[c.id,c.content]));const voteMap=new Map(votes.data?.map(v=>[v.caption_id,v.value]));
- const open=Boolean(challenge&&challenge.week_start===current.week_start);
+ const open=Boolean(challenge&&challenge.week_start===current.week_start&&current.is_open);
  const error=topResult.error||mineResult.error||listResult.error||contents.error||votes.error;
  const credit=challenge?PHOTO_CREDITS[challenge.image.url]:undefined;const total=Number(top[0]?.total??0);
  const dateFormat=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",month:"short",day:"numeric"});
- const closes=challenge?new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit",timeZoneName:"short"}).format(new Date(challenge.ends_at)):"";
+ const closes=challenge?new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit",timeZoneName:"short"}).format(new Date(challenge.closed_at||challenge.ends_at)):"";
  const renderEntry=(entry:ChallengeRank)=>{
   const profile=profiles.get(entry.user_id);const isMine=entry.user_id===user?.id;const likes=Number(entry.likes);
   return <article className={`challenge-entry${isMine?" challenge-entry-mine":""}`} key={entry.caption_id}>

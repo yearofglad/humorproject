@@ -17,7 +17,7 @@ export default async function CreatePage({searchParams}:{searchParams:Promise<{c
     .select("id, topic, status, created_at, caption_prompt, description_prompt, system_prompt, model, draft_caption, captions(id)")
     .eq("user_id", user.id).order("created_at", { ascending: false }).limit(10);
   const challenge=params.challenge ? await currentChallenge() : undefined;
-  const validChallenge=!challenge||params.challenge===challenge.week_start;
+  const validChallenge=!challenge||(params.challenge===challenge.week_start&&Boolean(challenge.is_open));
   const entered=challenge?await createAdminClient().from("weekly_challenge_entries").select("caption_id").eq("week_start",challenge.week_start).eq("user_id",user.id).maybeSingle():null;
   const enabled = Boolean(process.env.GEMINI_API_KEY) && !error && validChallenge && !entered?.data && !entered?.error;
   return <main className="page-shell narrow">

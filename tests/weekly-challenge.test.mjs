@@ -70,5 +70,20 @@ test('weekly challenge publishes one shared-photo entry, ranks every entrant and
   const oldCaption=(await q("insert into captions(image_id,content) values($1,'Previous challenge') returning id",[challenge.image_id])).rows[0].id;
   await q('insert into weekly_challenge_entries(caption_id,week_start,user_id) values($1,$2,$3)',[oldCaption,past,users[0]]);
   await assert.rejects(q('select rate_weekly_entry($1,$2,1::smallint)',[users[1],oldCaption]),/CHALLENGE_CLOSED/);
+
+  await assert.rejects(q("select admin_manage_weekly_challenge($1,'close',$2,null)",[users[0],challenge.week_start]),/FORBIDDEN/);
+  await q('update profiles set is_superadmin=true where id=$1',[users[5]]);
+  const future=(await q('select ($1::date+7)::text as week',[challenge.week_start])).rows[0].week;
+  await q("select admin_manage_weekly_challenge($1,'schedule',$2,$3)",[users[5],future,challenge.image_id]);
+  assert.equal((await q('select image_id from weekly_challenges where week_start=$1',[future])).rows[0].image_id,challenge.image_id);
+  await assert.rejects(q("select admin_manage_weekly_challenge($1,'schedule',$2,$3)",[users[5],past,challenge.image_id]),/PAST_CHALLENGE/);
+  await assert.rejects(q("select admin_manage_weekly_challenge($1,'schedule',$2,$3)",[users[5],challenge.week_start,challenge.image_id]),/PHOTO_LOCKED/);
+  await q("select admin_manage_weekly_challenge($1,'close',$2,null)",[users[5],challenge.week_start]);
+  assert.ok((await q('select closed_at from weekly_challenges where week_start=$1',[challenge.week_start])).rows[0].closed_at);
+  await assert.rejects(q('select rate_weekly_entry($1,$2,1::smallint)',[users[5],captions[0]]),/CHALLENGE_CLOSED/);
+  await assert.rejects(q("select manage_generated_draft($1,$2,'Closed by admin',true)",[users[0],second]),/CHALLENGE_CLOSED/);
+  const events=(await q("select count(*)::int as n from admin_catalog_events where entity='weekly_challenges'")).rows[0].n;
+  await q("select admin_manage_weekly_challenge($1,'close',$2,null)",[users[5],challenge.week_start]);
+  assert.equal((await q("select count(*)::int as n from admin_catalog_events where entity='weekly_challenges'")).rows[0].n,events);
  }finally{await db.close();}
 });
