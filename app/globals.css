@@ -143,3 +143,84 @@
 .report-dialog-actions { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
 
 .demo-nav-button,.demo-caption-link,.demo-photo-button,.demo-goal{background:transparent;border:0;color:inherit;text-align:left;cursor:pointer;padding:0;font-family:inherit}.demo-caption-link{display:block;width:100%;font-size:inherit;line-height:inherit}.demo-shell .caption-card .caption-text{font-size:16px;line-height:1.6}.demo-photo-button{display:block;width:100%}.demo-photo-button img{width:100%}.demo-goal{display:flex;justify-content:space-between;gap:12px;width:100%;font:inherit;color:var(--accent);padding:10px 0}.demo-nav-button.brand{font-family:var(--display)}.demo-shell .report-trigger{font-size:11px}.demo-shell .prompt-link{background:transparent;text-align:left;border:0;color:var(--accent);cursor:pointer}.demo-shell .flow-steps{margin-bottom:20px;flex-wrap:wrap}.demo-shell .demo-caption-link:hover{text-decoration:underline}.demo-shell .gallery .caption-card{min-width:0}
+
+
+/* Shared spacing for consumer pages and their sample screens. */
+.site-nav { flex-wrap: wrap; }
+.profile-shell > .notice { margin-bottom: 24px; }
+.profile-heading { min-width: 0; }
+.profile-heading > div, .profile-heading h2 { min-width: 0; overflow-wrap: anywhere; }
+.profile-shell > .public-profile-stats { margin-top: 0; }
+.public-profile-stats dd { overflow-wrap: anywhere; }
+.pagination:empty, .week-switcher:empty { display: none; }
+.profile-form label { min-width: 0; }
+.profile-form textarea { font-weight: 400; }
+.profile-form > .field-help, .profile-form > .muted { margin-top: -10px; }
+.profile-form .checkbox-label { display: flex; align-items: center; gap: 10px; font-weight: 400; }
+.profile-form .checkbox-label input { flex: 0 0 auto; width: 16px; height: 16px; padding: 0; }
+.studio-panel > .profile-form { width: 100%; max-width: none; }
+.page-heading + .notice, .flow-steps + .notice, .challenge-back + .notice { margin-bottom: 20px; }
+.history-item > strong { display: block; }
+.history-item .inline-link { display: block; width: fit-content; }
+.member-rank-identity { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.weekly-goal-heading:first-child { margin-top: 0; }
+.weekly-goals a, .demo-goal { align-items: flex-start; font-size: 13px; }
+.member-progress > .form-success { margin-top: 16px; }
+.taste-person { flex: 1 1 160px; }
+.matchup-options + .button { margin-top: 20px; }
+.report-dialog > p { margin-bottom: 20px; }
+.report-dialog select, .report-dialog textarea { min-width: 0; }
+.demo-toolbar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) auto; gap: 16px; align-items: end; }
+.demo-toolbar > div { grid-column: 1 / -1; }
+.demo-toolbar label { min-width: 0; }
+.demo-toolbar select { width: 100%; min-width: 0; min-height: 40px; }
+.demo-toolbar > .button { min-height: 40px; }
+.demo-toolbar h1 { margin-bottom: 6px; }
+.demo-account .member-rank-identity { flex: 1; }
+.demo-account .member-rank-identity strong { white-space: normal; overflow-wrap: anywhere; }
+.demo-account > .inline-link { flex-shrink: 0; }
+.demo-profile > .field-help, .demo-profile > .form-error, .demo-profile > .notice { margin-bottom: 20px; }
+.demo-profile > .upload-preview { margin-bottom: 20px; }
+.demo-profile > .inline-link { margin-top: 20px; }
+.demo-shell > .form-success { margin-bottom: 20px; }
+.demo-shell .demo-person { padding: 0; min-width: 0; }
+.demo-person strong { overflow-wrap: anywhere; }
+.demo-shell .recent-ratings .demo-person, .demo-shell .taste-list .demo-person, .demo-shell .challenge-entry .demo-person { margin-bottom: 0; }
+.demo-shell .recent-ratings .demo-caption-link { font-size: 13px; line-height: 1.65; overflow-wrap: anywhere; }
+.demo-voting { gap: 8px; padding-top: 12px; }
+.demo-voting .like-count { margin-top: 0; }
+.demo-voting .report-trigger { justify-self: start; }
+.demo-shell .caption-card > .share-link { align-self: start; min-height: 32px; }
+.demo-switcher button { min-height: 34px; line-height: 1.3; }
+.demo-switcher:not(:has([aria-current])) { background: white; }
+@media (max-width: 960px) {
+  .demo-toolbar { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .demo-toolbar > .button { grid-column: 1 / -1; justify-self: start; }
+}
+@media (max-width: 760px) {
+  .nav-links { width: 100%; flex-wrap: wrap; gap: 12px 18px; }
+  .nav-links form, .nav-links > .button { margin-left: auto; }
+  .site-nav { gap: 14px; }
+  .demo-toolbar { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .demo-toolbar > .button { grid-column: 1 / -1; justify-self: start; }
+}
+@media (max-width: 640px) {
+  .profile-shell > .notice { margin-bottom: 20px; }
+  .profile-heading { gap: 12px; }
+  .demo-account { flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+  .demo-account { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+  .demo-account .member-rank-identity { display: grid; grid-template-columns: 42px minmax(0, 1fr); gap: 2px 8px; }
+  .demo-account .member-rank-identity .floating-mineral { grid-row: span 2; }
+  .demo-account .member-rank-identity .muted { grid-column: 2; }
+  .demo-switcher button { min-height: 40px; padding: 6px 4px; }
+  .demo-toolbar { gap: 12px; }
+  .demo-profile .draft-actions { width: 100%; }
+  .demo-profile .draft-actions .button { min-width: 0; }
+  .caption-help > :last-child { flex-shrink: 0; }
+  .draft-label-row { flex-wrap: wrap; gap: 8px; }
+  .matchup-result { gap: 8px; }
+  .report-dialog { padding: 20px; }
+}
+
+.demo-shell .page-heading > h2 + .eyebrow { margin-top: 8px; margin-bottom: 0; }
+.demo-shell .matchup-option > p.muted { font-size: 12px; margin: 16px 0 0; }

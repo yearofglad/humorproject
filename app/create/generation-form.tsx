@@ -14,7 +14,7 @@ export function GenerationForm({enabled,challenge}:{enabled:boolean;challenge?:{
   {preview&&<div className="photo-selection"><Image src={preview} alt="Selected photo preview" width={800} height={500} unoptimized className="upload-preview"/><div className="selection-info"><span>{photo?.name}</span><button type="button" className="text-button" disabled={pending} onClick={()=>{setPhoto(undefined);setPreview(undefined);if(input.current)input.current.value="";}}>Remove photo</button></div></div>}
   {!challenge&&<p className="field-help">JPEG, PNG or WebP · up to 2 MB</p>}
   <label>Topic<select name="topic" value={topic} onChange={e=>setTopic(e.target.value)} disabled={pending}>{Object.entries(TOPICS).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>
-  <label>What’s happening? <span className="optional">Optional</span><textarea name="context" value={context} onChange={e=>setContext(e.target.value)} maxLength={300} rows={3} disabled={pending} placeholder="Trying to study while my roommate reorganizes the room…"/></label>
+  <label><span>What’s happening? <span className="optional">Optional</span></span><textarea name="context" value={context} onChange={e=>setContext(e.target.value)} maxLength={300} rows={3} disabled={pending} placeholder="Trying to study while my roommate reorganizes the room…"/></label>
   <p className="field-help">Google Gemini processes your photo and situation. Your draft stays private until you publish it.</p>
   {!pending&&state.error&&<div role="alert" className="form-error recovery-message">{state.error}</div>}
   <button className="button" disabled={pending||!enabled}>{pending?"Generating your draft…":state.retryable?"Try generation again":"Generate a draft"}</button>

@@ -18,7 +18,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
     const { data } = await (await createAuthClient()).storage.from("avatars").createSignedUrl(profile.avatar_path, 300);
     avatarUrl = data?.signedUrl;
   }
-  return <main className="page-shell narrow">
+  return <main className="page-shell narrow profile-shell">
     <section className="intro">
       <h1>Your profile</h1>
       {!isComplete(profile) && <p className="intro-copy">Add your first and last name to continue.</p>}

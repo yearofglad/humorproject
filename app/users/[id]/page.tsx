@@ -19,7 +19,7 @@ export default async function PublicProfile({ params, searchParams }: {
   const rank = await memberProgress(id);
   const { page: requestedPage } = await searchParams;
   const page = Math.min(1000, Math.max(1, Math.floor(Number(requestedPage) || 1)));
-  return <main className="page-shell narrow">
+  return <main className="page-shell narrow profile-shell">
     <section className="intro"><h1>Profile</h1></section>
     {rank && <section className="member-progress" aria-label="Rank"><RankSummary progress={rank} /></section>}
     <section className="notice">
