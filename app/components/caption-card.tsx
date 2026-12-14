@@ -4,6 +4,7 @@ import { imageUrl, type FeedCaption } from "@/lib/feed";
 import { TOPICS, type Topic } from "@/lib/generation";
 import { PHOTO_CREDITS } from "@/lib/photo-credits";
 import { VoteButtons } from "./vote-buttons";
+import { ReportButton } from "./report-button";
 import { ShareButton } from "./share-button";
 
 export async function CaptionCard({ caption, vote, signedIn, likes }: { caption: FeedCaption; vote?: number; signedIn: boolean; likes?: number }) {
@@ -17,7 +18,7 @@ export async function CaptionCard({ caption, vote, signedIn, likes }: { caption:
     {credit&&<details className="photo-credit"><summary>Photo credit</summary><a href={credit.source} target="_blank" rel="noreferrer">{credit.author}</a> · {credit.licenseUrl ? <a href={credit.licenseUrl} target="_blank" rel="noreferrer">{credit.license}</a> : credit.license}<span>{credit.changes}</span></details>}
     <div className="card-body card-actions">
       {ai ? <VoteButtons captionId={caption.id} initialVote={vote} signedIn={signedIn} likes={likes} /> : <p className="vote-status">Human-written example · explore AI captions to vote.</p>}
-      <div className="card-share"><ShareButton id={caption.id} /></div>
+      <div className="card-share"><ShareButton id={caption.id} /><ReportButton captionId={caption.id} content={caption.content} signedIn={signedIn} /></div>
     </div>
     {ai && <Link className="prompt-link" href={`/captions/${caption.id}#prompt`}>About this AI caption →</Link>}
   </article>;

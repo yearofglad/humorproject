@@ -1,3 +1,4 @@
+import { ReportButton } from "@/app/components/report-button";
 import Image from "next/image";
 import Link from "next/link";
 import { currentUser } from "@/lib/profile";
@@ -46,6 +47,7 @@ export default async function WeeklyPage({searchParams}:{searchParams:Promise<{w
    <div className="challenge-entry-head"><strong className="challenge-place">#{entry.place}</strong><Link href={isMine ? "/profile" : `/users/${entry.user_id}`} className="rating-identity public-person"><RatingAvatar src={profile?.avatar}/><span className="rating-name" style={{color:profile?.color}} title={profile?.tier}>{profile?.name||"Member"}</span></Link>{isMine&&<span className="private-badge">Your entry</span>}</div>
    <Link className="challenge-caption" href={`/captions/${entry.caption_id}`}>{content.get(entry.caption_id)}</Link>
    {open&&!isMine&&!error?<VoteButtons key={`${entry.caption_id}-${voteMap.get(entry.caption_id)??0}-${likes}`} captionId={entry.caption_id} initialVote={voteMap.get(entry.caption_id)} signedIn={Boolean(user)} likes={likes}/>:<p className="muted">{likes} {likes===1?"like":"likes"}</p>}
+   <ReportButton captionId={entry.caption_id} content={content.get(entry.caption_id)||"Caption"} signedIn={Boolean(user)} />
   </article>;
  };
  return <main className="page-shell">

@@ -129,3 +129,15 @@
 
 .banned-page { text-align: center; padding-top: 60px; }
 .banned-page > .floating-mineral { width: 140px; height: 140px; }
+
+.report-trigger { align-self: flex-start; background: transparent; border: 0; color: var(--muted); font: inherit; font-size: 11px; padding: 4px 0; cursor: pointer; }
+.report-trigger:hover { text-decoration: underline; color: var(--accent); }
+.card-share .report-trigger { margin-left: 12px; }
+.report-dialog { width: min(440px, calc(100% - 32px)); max-height: calc(100dvh - 40px); overflow: auto; border: 1px solid var(--line); padding: 24px; background: white; color: var(--foreground); margin: auto; }
+.report-dialog::backdrop { background: #10152b66; }
+.report-dialog h2 { font-size: 26px; margin-bottom: 16px; }
+.report-dialog form { display: grid; gap: 18px; }
+.report-dialog label { display: grid; gap: 8px; font-size: 13px; }
+.report-dialog select, .report-dialog textarea { width: 100%; padding: 10px; border: 1px solid var(--line); background: white; font: inherit; resize: vertical; }
+.report-quote { font-size: 13px; line-height: 1.7; border-left: 2px solid var(--accent); padding-left: 12px; }
+.report-dialog-actions { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
