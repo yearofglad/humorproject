@@ -29,6 +29,7 @@ const fragmentSource = `
 precision mediump float;
 uniform vec3 color;
 uniform float crystal;
+uniform float banned;
 varying vec3 surfaceNormal;
 varying vec3 surfacePosition;
 void main() {
@@ -42,13 +43,16 @@ void main() {
   vec3 lit = color * lighting * (0.82 + diffuse * 0.35);
   lit += vec3(1., 0.93, 0.7) * shine * (0.2 + crystal * 0.28);
   float rim = pow(1. - abs(n.z), 3.) * crystal * 0.08;
+  float crossMark = step(abs(abs(surfacePosition.x) - abs(surfacePosition.y)), 0.075)
+    * (1. - step(0.43, max(abs(surfacePosition.x), abs(surfacePosition.y)))) * step(0.1, surfacePosition.z);
+  lit = mix(lit, vec3(1.,0.94,0.94), crossMark * banned);
   float checker = mod(gl_FragCoord.x + gl_FragCoord.y, 2.);
   vec3 dithered = lit + rim + (checker - 0.5) / 14.;
   gl_FragColor = vec4(floor(clamp(dithered, 0., 1.) * 14. + 0.5) / 14., 1.);
 }`;
 
 function mineralMesh(tier: string) {
-  const metal = tier === "Silver" || tier === "Gold";
+  const metal = tier === "Silver" || tier === "Gold" || tier === "Banned";
   const positions: number[] = [];
   const normals: number[] = [];
   function face(a: Point, b: Point, c: Point) {
@@ -61,7 +65,7 @@ function mineralMesh(tier: string) {
     for (let i = 0; i < 3; i++) normals.push(...n.map(value => value / length));
   }
   if (metal) {
-    const sides = 10;
+    const sides = tier === "Banned" ? 8 : 10;
     const ring = (i: number, z: number): Point => {
       const angle = i * Math.PI * 2 / sides;
       return [Math.cos(angle) * 0.72, Math.sin(angle) * 0.72, z];
@@ -164,6 +168,7 @@ export function MineralBadge({ name, color, onSnapshot }: { name: string; color:
       const rgb = [1, 3, 5].map(offset => parseInt(materialColor.slice(offset, offset + 2), 16) / 255);
       gl.uniform3f(gl.getUniformLocation(program, "color"), rgb[0], rgb[1], rgb[2]);
       gl.uniform1f(gl.getUniformLocation(program, "crystal"), 1);
+      gl.uniform1f(gl.getUniformLocation(program, "banned"), name === "Banned" ? 1 : 0);
       gl.uniform1f(gl.getUniformLocation(program, "phase"), name.length * 0.8);
       const time = gl.getUniformLocation(program, "time");
       gl.enable(gl.DEPTH_TEST);

@@ -13,3 +13,13 @@ test("member ranks include old activity, advance at boundaries, and cap repeatab
   assert.equal(memberRank(0, 1000, 1000).score, 300);
   assert.equal(memberRank(0, 49, 0).next.name, "Gold");
 });
+
+test("banning changes the badge without changing earned points and unban restores the tier", () => {
+  const earned = memberRank(24, 100, 100);
+  const banned = memberRank(24, 100, 100, true);
+  assert.equal(banned.tier.name, "Banned");
+  assert.equal(banned.tier.color, "#ff1838");
+  assert.equal(banned.score, earned.score);
+  assert.equal(banned.next, undefined);
+  assert.deepEqual(memberRank(24, 100, 100, false), earned);
+});

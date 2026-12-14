@@ -1,10 +1,14 @@
 import Link from "next/link";
 import Image from "next/image";
-import { currentUser } from "@/lib/profile";
+import { currentUser, isUserBanned } from "@/lib/profile";
 import { signOut } from "@/app/auth/actions";
 
 export async function Navigation() {
   const user = await currentUser();
+  if (user && await isUserBanned(user.id)) return <nav className="site-nav page-shell" aria-label="Main navigation">
+    <span className="brand">The Humor Project</span>
+    <form action={signOut}><button className="button small outline">Sign out</button></form>
+  </nav>;
   return <nav className="site-nav page-shell" aria-label="Main navigation">
     <div className="brand-lockup">
       <Link className="brand" href="/">The Humor Project</Link>

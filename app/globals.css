@@ -126,3 +126,6 @@
 .demo-shell .caption-text { margin-bottom: 16px; }
 .demo-shell .caption-card .card-image { margin-bottom: 8px; }
 @media(max-width:640px) { .demo-toolbar { gap: 12px; } .demo-toolbar > div { width: 100%; } .demo-account { align-items: flex-start; padding: 10px; } .demo-account .member-rank-identity { gap: 6px; font-size: 12px; } .demo-switcher button { font-size: 10px; } }
+
+.banned-page { text-align: center; padding-top: 60px; }
+.banned-page > .floating-mineral { width: 140px; height: 140px; }

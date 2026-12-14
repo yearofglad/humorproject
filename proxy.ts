@@ -17,9 +17,17 @@ export async function proxy(request: NextRequest) {
     },
   });
   // Pages and actions independently validate identity before accessing data.
-  await supabase.auth.getUser();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (user && request.nextUrl.pathname !== "/banned" && !request.nextUrl.pathname.startsWith("/auth/")) {
+    const status = await supabase.from("profiles").select("is_banned").eq("id", user.id).single();
+    if (status.error || status.data.is_banned) {
+      const gate = NextResponse.redirect(new URL("/banned", request.url));
+      response.cookies.getAll().forEach(cookie => gate.cookies.set(cookie));
+      return gate;
+    }
+  }
   response.headers.set("Cache-Control", "private, no-store");
   return response;
 }
 
-export const config = { matcher: ["/", "/login", "/profile", "/members", "/create", "/captions/:path*", "/drafts/:path*"] };
+export const config = { matcher: ["/((?!_next/static|_next/image|favicon.ico|design/|photos/).*)"] };

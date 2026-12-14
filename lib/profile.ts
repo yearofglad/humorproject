@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createAuthClient } from "@/lib/supabase/server";
 
 export type Profile = {
@@ -18,9 +19,17 @@ export const currentUser = cache(async () => {
   return error ? null : data.user;
 });
 
+export const isUserBanned = cache(async (id: string) => {
+  const db = createAdminClient();
+  const { data, error } = await db.from("profiles").select("is_banned").eq("id", id).single();
+  if (error) throw new Error("Account status unavailable. Refresh to retry.");
+  return data.is_banned === true;
+});
+
 export async function requireUser(next = "/members") {
   const user = await currentUser();
   if (!user) redirect(`/login?next=${encodeURIComponent(next)}`);
+  if (await isUserBanned(user.id)) redirect("/banned");
   return user;
 }
 

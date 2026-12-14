@@ -26,6 +26,6 @@ export function RankSummary({ progress, showProgress = true, standings = true }:
       <div className="member-rank-identity"><MineralBadge name={tier.name} color={tier.color} /><strong style={{ color: tier.color }}>{tier.name}</strong><span className="muted">{score} points</span></div>
       <Link className="inline-link" href={standings ? "/weekly" : "/profile"}>{standings ? "Weekly standings →" : "Your rank →"}</Link>
     </div>
-    {showProgress && (next ? <><progress aria-label={`Progress to ${next.name}`} value={score - tier.minimum} max={next.minimum - tier.minimum}/><p className="field-help">{next.minimum - score} points to {next.name}</p></> : <p className="field-help">Diamond reached.</p>)}
+    {showProgress && tier.name !== "Banned" && (next ? <><progress aria-label={`Progress to ${next.name}`} value={score - tier.minimum} max={next.minimum - tier.minimum}/><p className="field-help">{next.minimum - score} points to {next.name}</p></> : <p className="field-help">Diamond reached.</p>)}
   </>;
 }

@@ -17,7 +17,7 @@ export function RankCelebration() {
     async function checkRank() {
       try {
         const rank = await readOwnRank();
-        if (!rank || !active) return;
+        if (!rank || !active || rank.tier === "Banned") return;
         const key = `humorproject:rank-seen:${rank.userId}`;
         const index = MEMBER_RANKS.findIndex(tier => tier.name === rank.tier);
         const previous = localStorage.getItem(key);
