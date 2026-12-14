@@ -33,6 +33,7 @@ export function DemoApp() {
   const [week, setWeek] = useState<"current"|"previous">("current");
   const [signedIn, setSignedIn] = useState(true);
   const [authOpen, setAuthOpen] = useState(false);
+  const [authDestination,setAuthDestination]=useState<Section>();
   const [message, setMessage] = useState("");
   const [earned, setEarned] = useState<ReturnType<typeof demoRank> | null>(null);
   const closeCelebration = useCallback(() => setEarned(null), []);
@@ -76,7 +77,7 @@ export function DemoApp() {
   function profile(id: string) {
     setProfileId(id);
 
-    if (id===userId&&!signedIn) {setAuthOpen(true);return;}
+    if (id===userId&&!signedIn) {setAuthDestination("Profile");setAuthOpen(true);return;}
     navigate("Profile");
   }
   function person(id: string) {
@@ -119,12 +120,12 @@ export function DemoApp() {
   const legacyPair=pair&&pair.map(c=>c.id).sort().join(":")==="c4:c5";
   const winner=legacyPair?state.picks[userId]:state.pairPicks[pairKey];
   const gallery=state.captions.filter(c=>(topic==="all"||demoTopic(c)===topic)&&(view!=="saved"||state.votes.some(v=>v.userId===userId&&v.captionId===c.id&&v.value===1))).slice().sort((a,b)=>view==="top"?demoLikes(state,b.id)-demoLikes(state,a.id):(b.week==="previous"?-999:state.captions.indexOf(b))-(a.week==="previous"?-999:state.captions.indexOf(a)));
-  function openCaption(id:string){setCaptionId(id);navigate("Caption");window.history.replaceState(null,"",`/demo#caption/${id}`);}
-  function startCreate(challenge=false){if(!signedIn){setAuthOpen(true);return;}setCreateChallenge(challenge);setDraftId(undefined);navigate("Create");}
+  function openCaption(id:string,published=false){setCaptionId(id);navigate("Caption");window.history.replaceState(null,"",`/demo#caption/${id}`);if(published)setMessage("Your caption is published.");}
+  function startCreate(challenge=false){setCreateChallenge(challenge);setDraftId(undefined);if(!signedIn){setAuthDestination("Create");setAuthOpen(true);return;}navigate("Create");}
   async function share(id:string){try{await navigator.clipboard.writeText(`${window.location.origin}/demo#caption/${id}`);setMessage("Link copied. Sample links use this browser’s demo data.");}catch{setMessage("Open the caption and copy its address to share.");}}
   function goals(){return <><div className="weekly-goal-heading"><h2>This week</h2><span className="field-help">New challenge every Monday</span></div><ul className="weekly-goals">{demoGoals(state,userId).map(g=><li key={g.label}><button className="demo-goal" onClick={()=>navigate(g.section as Section)}><span>{g.count===g.target?"✓ ":""}{g.label}</span><strong>{g.count}/{g.target} →</strong></button></li>)}</ul>{demoGoals(state,userId).every(g=>g.count===g.target)&&<p className="form-success">Weekly goals complete. Check your challenge rank as votes come in.</p>}</>;}
   useEffect(()=>{const read=()=>{const match=/^#caption\/(.+)$/.exec(window.location.hash);if(match){setCaptionId(decodeURIComponent(match[1]));setSection("Caption");}};Promise.resolve().then(read);window.addEventListener("hashchange",read);return()=>window.removeEventListener("hashchange",read);},[]);
-  return <><nav className="site-nav page-shell" aria-label="Demo main navigation"><div className="brand-lockup"><button className="brand demo-nav-button" onClick={()=>navigate("Gallery")}>The Humor Project</button><Image src={signedIn?"/design/profile.png":"/design/person.png"} width={48} height={48} alt=""/></div><div className="nav-links"><button className="nav-text demo-nav-button" onClick={()=>navigate("Gallery")}>Browse</button><button className="nav-text demo-nav-button" onClick={()=>startCreate()}>Create</button>{signedIn&&<button className="nav-text demo-nav-button" onClick={()=>profile(userId)}>Profile</button>}<button className="button small outline" onClick={()=>{if(signedIn){setSignedIn(false);navigate("Gallery");}else setAuthOpen(true);}}>{signedIn?"Sign out":"Sign in"}</button></div></nav>
+  return <><nav className="site-nav page-shell" aria-label="Demo main navigation"><div className="brand-lockup"><button className="brand demo-nav-button" onClick={()=>navigate("Gallery")}>The Humor Project</button><span className="brand-face"><Image src={signedIn?"/design/profile.png":"/design/person.png"} width={70} height={70} alt=""/></span></div><div className="nav-links"><button className="nav-text demo-nav-button" onClick={()=>navigate("Gallery")}>Browse</button><button className="nav-text demo-nav-button" onClick={()=>startCreate()}>Create</button>{signedIn&&<button className="nav-text demo-nav-button" onClick={()=>profile(userId)}>Profile</button>}<button className="button small outline" onClick={()=>{if(signedIn){setSignedIn(false);navigate("Gallery");}else setAuthOpen(true);}}>{signedIn?"Sign out":"Sign in"}</button></div></nav>
   <main className="page-shell demo-shell">
     <header className="demo-toolbar"><div><h1>Demo</h1><p className="field-help">Sample users, captions, and votes. No AI requests. Changes save in this browser.</p></div>
       <label>Sample setup<select value={setup} onChange={event => loadSetup(event.target.value as "showcase" | "fresh")}><option value="showcase">Populated gallery</option><option value="fresh">Fresh start</option></select></label>
@@ -170,7 +171,7 @@ export function DemoApp() {
     {section === "Profile" && <DemoProfile key={profileId} state={state} id={profileId} own={signedIn&&profileId===userId} commit={setState} goals={goals()}><dl className="public-profile-stats"><div><dt>Funny likes received</dt><dd>{received}</dd></div><div><dt>Captions published</dt><dd>{viewedCaptions.length}</dd></div></dl><h2>Captions</h2><div className="gallery member-gallery">{viewedCaptions.map(card)}</div></DemoProfile>}
     {section === "Create" && signedIn&&<DemoStudio key={`${userId}-${draftId||"new"}-${createChallenge}`} state={state} userId={userId} commit={update} challenge={createChallenge} draftId={draftId} openDraft={id=>setDraftId(id)} openCaption={openCaption}/>}
     </>}
-    {authOpen&&<SampleSignIn close={()=>setAuthOpen(false)} signIn={()=>{setSignedIn(true);setAuthOpen(false);}}/>}
+    {authOpen&&<SampleSignIn close={()=>{setAuthOpen(false);setAuthDestination(undefined);}} signIn={()=>{setSignedIn(true);setAuthOpen(false);if(authDestination)navigate(authDestination);setAuthDestination(undefined);}}/>}
     {reporting && <ReportDialog captionId={reporting.id} content={reporting.text} signedIn={signedIn} signIn={()=>{setReporting(undefined);setAuthOpen(true);}} close={() => setReporting(undefined)} successMessage="Sample report saved." submit={async (_previous, form) => {
       const result = demoReport(state, userId, reporting.id, String(form.get("reason") || ""), String(form.get("details") || ""));
       if (result.error) return { error: result.error };

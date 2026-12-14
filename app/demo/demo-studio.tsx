@@ -8,7 +8,7 @@ export async function samplePhoto(file: File) {
   return new Promise<string>((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(new Error("Photo could not be read."));reader.readAsDataURL(file);});
 }
 const src=(photo:string)=>photo.startsWith("data:")?photo:`/photos/${photo}.webp`;
-export function DemoStudio({state,userId,commit,challenge,openDraft,openCaption,draftId}:{state:DemoState;userId:string;commit:(s:DemoState)=>void;challenge:boolean;openDraft:(id?:string)=>void;openCaption:(id:string)=>void;draftId?:string}) {
+export function DemoStudio({state,userId,commit,challenge,openDraft,openCaption,draftId}:{state:DemoState;userId:string;commit:(s:DemoState)=>void;challenge:boolean;openDraft:(id?:string)=>void;openCaption:(id:string,published?:boolean)=>void;draftId?:string}) {
   const [photo,setPhoto]=useState(challenge?"pizza":"dorm");const [topic,setTopic]=useState<Topic>(challenge?"city":"dorm");const [context,setContext]=useState("");const [error,setError]=useState("");const [saved,setSaved]=useState(false);const [simulateFailure,setSimulateFailure]=useState(false);
   const draft=state.drafts.find(d=>d.id===draftId&&d.userId===userId);
   const [text,setText]=useState(draft?.text||"");
@@ -19,10 +19,10 @@ export function DemoStudio({state,userId,commit,challenge,openDraft,openCaption,
   return <div className="narrow demo-profile"><header className="page-heading"><h2>{draft?"Review your caption":"Create a caption"}</h2></header>
     <ol className="flow-steps"><li>1 · Choose a photo</li><li>2 · Generate</li><li>3 · Review & edit</li><li>4 · Publish</li></ol>
     <p className="field-help">Sample generation uses prepared text. Your photo stays in this browser.</p>
-    {error&&<p className="form-error" role="alert">{error}</p>}
+    {quota&&!draft&&<p className="notice">You’ve used five sample generations in 24 hours. Edit a saved draft, or reset the demo.</p>}{error&&<p className="form-error" role="alert">{error}</p>}
     {draft?<>
       <Image className="upload-preview" src={src(draft.photo)} alt="Draft photo" width={800} height={500} unoptimized />
-      {draft.publishedId?<button className="button" onClick={()=>openCaption(draft.publishedId!)}>View published caption →</button>:<form className="profile-form draft-editor" onSubmit={event=>{event.preventDefault();const next={...draft,text};const result=demoPublish(state,userId,next);if(result.error)setError(result.error);else {commit(result.state);openCaption(result.id!);} }}>
+      {draft.publishedId?<button className="button" onClick={()=>openCaption(draft.publishedId!)}>View published caption →</button>:<form className="profile-form draft-editor" onSubmit={event=>{event.preventDefault();const next={...draft,text};const result=demoPublish(state,userId,next);if(result.error)setError(result.error);else {commit(result.state);openCaption(result.id!,true);} }}>
         <div className="draft-label-row"><label htmlFor="sample-draft-caption">Your caption</label><span className="private-badge">Private draft</span></div>
         <textarea id="sample-draft-caption" value={text} onChange={e=>{setText(e.target.value);setSaved(false);}} required maxLength={240} rows={5}/>
         <div className="caption-help"><span>{saved?"Draft saved.":text!==draft.saved?"Unsaved changes — save your draft or publish.":"Edit the wording before sharing."}</span><span>{text.length}/240</span></div>
