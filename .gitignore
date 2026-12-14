@@ -49,3 +49,6 @@ next-env.d.ts
 
 # Independent Week 9 repository
 /chain-app/
+
+# Alternate local checkout of the independent chain tool
+/chains-app/

@@ -107,3 +107,9 @@ The Supabase CLI configuration is linked locally to `bwzqaqybzuveuxzslsbq`; proj
 ## Week 7 integration
 
 Caption requests now load a weighted two-step chain, terms and grounding examples from the shared database managed by the separate `yearofglad/humorproject-admin` repository. Each new request stores a configuration snapshot and per-step provider logs, including rendered prompts, output text, timing, tokens, HTTP status and errors. Existing requests remain legacy, without invented telemetry. Google Gemini is the connected runtime adapter and its key remains server-only. The shared before-user-created Auth hook enforces the enabled signup domain/email catalog; existing accounts and superadmin grants are preserved.
+
+## Consumer sample workspace
+
+`/demo` uses fictional members and browser-only state. Populated gallery starts with 25 captions, six challenge entries (including Sam's fourth-place entry), saved ratings, and taste matches. Fresh start restores the original entry-publishing and one-vote rank-up scenario. Reset restores the selected setup. Neither setup creates production profiles, captions, votes, or reports.
+
+The sample and production report controls share `ReportDialog`; the sample submit handler only validates and stores a local report. Live reports still use the authenticated server action and database constraints. Sample browser state uses a separate v2 storage key, so older demo data cannot hide the new fixtures. Sample outputs do not call an AI provider and must be identified as sample data in recordings.

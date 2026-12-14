@@ -39,6 +39,7 @@
   "exclude": [
     "node_modules",
     "admin-app",
-    "chain-app"
+    "chain-app",
+    "chains-app"
   ]
 }

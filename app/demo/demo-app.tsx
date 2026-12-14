@@ -2,9 +2,10 @@
 
 import Image from "next/image";
 import { useCallback, useEffect, useState, type CSSProperties } from "react";
-import { DEMO_USERS, demoLikes, demoRank, demoRate, demoStandings, demoTwins, initialDemo, type DemoCaption, type DemoState } from "@/lib/demo";
+import { DEMO_USERS, demoLikes, demoRank, demoRate, demoStandings, demoTwins, initialDemo, showcaseDemo, demoReport, type DemoCaption, type DemoState } from "@/lib/demo";
 import { MineralBadge } from "@/app/components/mineral-badge";
 import { RankShower } from "@/app/components/rank-celebration";
+import { ReportDialog } from "@/app/components/report-dialog";
 import { PHOTO_CREDITS } from "@/lib/photo-credits";
 
 type Section = "Gallery" | "Weekly challenge" | "Matchups" | "Taste twins" | "Profile" | "Create";
@@ -16,7 +17,9 @@ const sampleDrafts = [
 ];
 
 export function DemoApp() {
-  const [state, setState] = useState<DemoState>(initialDemo);
+  const [state, setState] = useState<DemoState>(showcaseDemo);
+  const [setup, setSetup] = useState<"showcase" | "fresh">("showcase");
+  const [reporting, setReporting] = useState<DemoCaption>();
   const [loaded, setLoaded] = useState(false);
   const [userId, setUserId] = useState("sam");
   const [section, setSection] = useState<Section>("Gallery");
@@ -32,10 +35,10 @@ export function DemoApp() {
     // Sample activity lives only in this browser.
     Promise.resolve().then(() => {
       try {
-        const stored = localStorage.getItem("humorproject-demo-v1");
+        const stored = localStorage.getItem("humorproject-demo-v2");
         if (stored) {
           const parsed = JSON.parse(stored);
-          if (Array.isArray(parsed.captions) && Array.isArray(parsed.votes) && parsed.picks && parsed.bios) setState(parsed);
+          if (["showcase", "fresh"].includes(parsed.setup) && Array.isArray(parsed.state?.captions) && Array.isArray(parsed.state?.votes) && Array.isArray(parsed.state?.reports) && parsed.state.picks && parsed.state.bios) { setState(parsed.state); setSetup(parsed.setup); }
         }
       } catch { /* Start with the sample set if browser storage is unavailable. */ }
       setLoaded(true);
@@ -43,10 +46,15 @@ export function DemoApp() {
   }, []);
   useEffect(() => {
     if (loaded) {
-      try { localStorage.setItem("humorproject-demo-v1", JSON.stringify(state)); } catch { /* The demo still works for this visit. */ }
+      try { localStorage.setItem("humorproject-demo-v2", JSON.stringify({ setup, state })); } catch { /* The demo still works for this visit. */ }
     }
-  }, [state, loaded]);
+  }, [state, loaded, setup]);
 
+  function loadSetup(next: "showcase" | "fresh") {
+    setSetup(next); setState(next === "showcase" ? showcaseDemo() : initialDemo());
+    setUserId("sam"); setSection("Gallery"); setView("new"); setEarned(null); setDraft(""); setReporting(undefined);
+    setMessage(next === "showcase" ? "Sample captions and activity loaded." : "Fresh sample ready.");
+  }
   const rank = demoRank(state, userId);
   const activeUser = DEMO_USERS.find(user => user.id === userId)!;
   function update(next: DemoState) {
@@ -83,7 +91,7 @@ export function DemoApp() {
     return <div className="demo-voting"><p className="like-count">{demoLikes(state, caption.id)} Funny likes</p>{own ? <span className="private-badge">Your caption</span> : <div className="vote-buttons">
       <button aria-pressed={vote === 1} onClick={() => update(demoRate(state, userId, caption.id, 1))}>♡ Funny</button>
       <button aria-pressed={vote === -1} onClick={() => update(demoRate(state, userId, caption.id, -1))}>Not for me</button>
-    </div>}</div>;
+    </div>}<button className="report-trigger" onClick={() => setReporting(caption)}>Report</button></div>;
   }
   function card(caption: DemoCaption) {
     return <article className="caption-card" key={caption.id}>{person(caption.userId)}{photo(caption.photo)}<p className="caption-text">{caption.text}</p>{voting(caption)}</article>;
@@ -96,9 +104,10 @@ export function DemoApp() {
   const received = viewedCaptions.reduce((total, caption) => total + demoLikes(state, caption.id), 0);
   const selectedIndex = sections.indexOf(section);
   return <main className="page-shell demo-shell">
-    <header className="demo-toolbar"><div><h1>Demo</h1><p className="field-help">Sample users and activity. Changes save in this browser.</p></div>
+    <header className="demo-toolbar"><div><h1>Demo</h1><p className="field-help">Sample users, captions, and votes. No AI requests. Changes save in this browser.</p></div>
+      <label>Sample setup<select value={setup} onChange={event => loadSetup(event.target.value as "showcase" | "fresh")}><option value="showcase">Populated gallery</option><option value="fresh">Fresh start</option></select></label>
       <label>Test as<select value={userId} onChange={event => { setUserId(event.target.value); setMessage(""); }}>{DEMO_USERS.map(user => <option key={user.id} value={user.id}>{user.name}</option>)}</select></label>
-      <button className="button small outline" onClick={() => { setState(initialDemo()); setUserId("sam"); setSection("Gallery"); setEarned(null); setDraft(""); setMessage("Sample data reset."); }}>Reset demo</button>
+      <button className="button small outline" onClick={() => loadSetup(setup)}>Reset demo</button>
     </header>
     <div className="demo-account"><div className="member-rank-identity"><MineralBadge name={rank.tier.name} color={rank.tier.color} /><strong style={{color:rank.tier.color}}>{activeUser.name} · {rank.tier.name}</strong><span className="muted">{rank.score} points</span></div><button className="inline-link" onClick={() => profile(userId)}>Profile →</button></div>
     {userId === "sam" && rank.score === 49 && <p className="demo-hint">Rate one new caption to reach Gold and test the badge shower.</p>}
@@ -140,6 +149,11 @@ export function DemoApp() {
     {section === "Create" && <div className="demo-profile narrow"><h2 className="member-captions-heading">{draft?"Review your caption":"Create a challenge entry"}</h2>{photo("pizza",true)}
       {ownPlace>=0?<p className="notice">You already have an entry in this challenge.</p>:!draft?<button className="button demo-more" onClick={()=>{setDraft(sampleDrafts[draftNumber%sampleDrafts.length]);setDraftNumber(draftNumber+1);}}>Use sample draft</button>:<form className="profile-form demo-more" onSubmit={event=>{event.preventDefault();if(!draft.trim())return;update({...state,captions:[...state.captions,{id:`entry-${userId}`,userId,text:draft.trim(),photo:"pizza",challenge:true}]});navigate("Weekly challenge");setMessage("Your entry is live.");}}><label>Caption<textarea value={draft} onChange={event=>setDraft(event.target.value)} maxLength={500} required rows={3}/></label><div className="draft-actions"><button type="button" className="button outline" onClick={()=>{setDraft(sampleDrafts[draftNumber%sampleDrafts.length]);setDraftNumber(draftNumber+1);}}>Another sample</button><button className="button">Publish entry</button></div></form>}
     </div>}
+    {reporting && <ReportDialog captionId={reporting.id} content={reporting.text} signedIn close={() => setReporting(undefined)} successMessage="Sample report saved." submit={async (_previous, form) => {
+      const result = demoReport(state, userId, reporting.id, String(form.get("reason") || ""), String(form.get("details") || ""));
+      if (result.error) return { error: result.error };
+      setState(result.state); return { success: true };
+    }} />}
     {earned&&<RankShower name={earned.tier.name} color={earned.tier.color} onComplete={closeCelebration}/>}
   </main>;
 }
