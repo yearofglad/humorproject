@@ -26,7 +26,7 @@ export default async function CaptionPage({ params, searchParams }: { params: Pr
   return <main className="page-shell narrow"><Link className="inline-link" href="/">← Back to the gallery</Link>
     {published==="1"&&generation?.data&&<div className="publish-success" role="status"><h1>Your caption is published</h1><p>It’s now in the gallery and ready to share.</p></div>}
     {vote?.error && <p className="notice" role="alert">We couldn’t load your rating. Refresh before rating again.</p>}
-    <div className="single-caption"><CaptionCard key={`${id}-${vote?.data?.value ?? 0}-${likes ?? "unknown"}`} caption={caption} signedIn={Boolean(user) && !vote?.error} vote={vote?.data?.value} likes={likes} /></div>
+    <div className="single-caption"><CaptionCard key={`${id}-${vote?.data?.value ?? 0}-${likes ?? "unknown"}`} caption={caption} imageSizes="(max-width: 640px) calc(100vw - 60px), 720px" signedIn={Boolean(user) && !vote?.error} vote={vote?.data?.value} likes={likes} /></div>
     {(caption.generation_id || caption.editorial_generation_id) && <section className="prompt-panel" id="prompt" aria-labelledby="prompt-heading">
       <h2 id="prompt-heading">Behind the caption</h2>
       {editorial?.error || generation?.error ? <p role="alert">The saved prompt is temporarily unavailable. Please refresh.</p> : editorial?.data ? <>

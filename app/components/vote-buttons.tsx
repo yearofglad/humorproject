@@ -1,4 +1,5 @@
 "use client";
+import { publishRankUpdate } from "@/lib/rank-events";
 import Link from "next/link";
 import Image from "next/image";
 import { useState, useTransition } from "react";
@@ -19,7 +20,7 @@ export function VoteButtons({ captionId, initialVote, signedIn, likes }: { capti
         if (result.error) setError(result.error);
         else {
           setVote(result.value);
-          window.dispatchEvent(new Event("member-rank-changed"));
+          publishRankUpdate(result.rank);
         }
       } catch { setError("Please refresh and sign in again to save your rating."); }
     });

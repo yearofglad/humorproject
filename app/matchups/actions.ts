@@ -1,10 +1,12 @@
 "use server";
+import { memberProgress } from "@/lib/member-progress";
+import type { RankUpdate } from "@/lib/rank-events";
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/profile";
 import { createAuthClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 
-export async function pickCaption(a: string,b: string,winner: string): Promise<{error?:string;counts?:number[];winner?:string}> {
+export async function pickCaption(a: string,b: string,winner: string): Promise<{error?:string;counts?:number[];winner?:string;rank?:RankUpdate}> {
   const user=await requireUser("/matchups");
   const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   if(![a,b,winner].every(id=>uuid.test(id))||a>=b||![a,b].includes(winner))return {error:"Choose one of these captions."};
@@ -16,5 +18,6 @@ export async function pickCaption(a: string,b: string,winner: string): Promise<{
   if(saved.error)return {error:"Your pick wasn’t saved. Please try again."};
   const results=await Promise.all([a,b].map(id=>db.from("caption_matchup_votes").select("winner_id",{count:"exact",head:true}).eq("caption_a",a).eq("caption_b",b).eq("winner_id",id)));
   revalidatePath("/profile"); revalidatePath("/matchups");
-  return {winner,counts:results.every(r=>!r.error) ? results.map(r=>r.count??0) : undefined};
+  const rank=await memberProgress(user.id).catch(()=>null);
+  return {winner,rank:rank?{userId:user.id,tier:rank.tier.name,color:rank.tier.color}:undefined,counts:results.every(r=>!r.error) ? results.map(r=>r.count??0) : undefined};
 }

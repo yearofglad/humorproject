@@ -3,7 +3,7 @@ import Link from "next/link";
 import {currentUser} from "@/lib/profile";
 import {createAuthClient} from "@/lib/supabase/server";
 import {createAdminClient} from "@/lib/supabase/admin";
-import {imageUrl,type FeedCaption} from "@/lib/feed";
+import {canOptimizeImage,imageUrl,type FeedCaption} from "@/lib/feed";
 import {samePhotoPairs} from "@/lib/social-utils";
 import {PHOTO_CREDITS} from "@/lib/photo-credits";
 import {MatchupPicker} from "./matchup-picker";
@@ -23,7 +23,7 @@ export default async function MatchupsPage({searchParams}:{searchParams:Promise<
   const credit=pair?PHOTO_CREDITS[pair[0].images.url]:undefined;
   return <main className="page-shell studio-shell"><header className="page-heading"><h1>Same photo, different captions</h1><p className="page-description">Which one lands better? Pick a caption to reveal the results.</p></header>
     {result.error||own?.error?<p className="notice" role="alert">Matchups unavailable. <Link href="/matchups" className="inline-link">Retry</Link></p>:!pair?<div className="notice"><h2>No matchups yet</h2><Link className="inline-link" href="/">Browse captions →</Link></div>:<>
-      {photo?<Image className="matchup-photo" src={photo} alt={pair[0].images.description} width={900} height={550} unoptimized/>:<p className="muted">Photo unavailable</p>}
+      {photo?<Image className="matchup-photo" src={photo} alt={pair[0].images.description} width={900} height={550} sizes="(max-width: 640px) calc(100vw - 32px), 760px" unoptimized={!canOptimizeImage(photo)}/>:<p className="muted">Photo unavailable</p>}
       {credit&&<p className="matchup-credit"><a href={credit.source} target="_blank" rel="noreferrer">Photo: {credit.author}</a> · {credit.license}</p>}
       <MatchupPicker key={`${pair[0].id}-${pair[1].id}`} captions={pair.map(c=>({id:c.id,content:c.content}))} signedIn={Boolean(user)} initialWinner={winner} initialCounts={counts}/>
       {pairs.length>1&&<Link className="button outline" href={`/matchups?pair=${(index+1)%pairs.length}`}>Next matchup →</Link>}

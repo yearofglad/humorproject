@@ -1,4 +1,5 @@
 "use client";
+import { publishRankUpdate } from "@/lib/rank-events";
 import Link from "next/link";
 import {useState,useTransition} from "react";
 import {pickCaption} from "./actions";
@@ -17,7 +18,7 @@ export function MatchupPicker({captions,signedIn,initialWinner,initialCounts}:{c
         } else {
           setWinner(result.winner);
           setCounts(result.counts);
-          window.dispatchEvent(new Event("member-rank-changed"));
+          publishRankUpdate(result.rank);
         }
       } catch {
         setError("Couldn’t save your pick. Refresh and try again.");

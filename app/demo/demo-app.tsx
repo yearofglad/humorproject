@@ -74,7 +74,7 @@ export function DemoApp() {
   function photo(key: string, large = false) {
     const path = `/photos/${key}.webp`;
     const credit = PHOTO_CREDITS[path];
-    return <><Image src={path} alt={key === "pizza" ? "A New York pizza" : key.replace("-", " ")} width={900} height={600} className={large ? "challenge-photo" : "card-image"} unoptimized />
+    return <><Image src={path} alt={key === "pizza" ? "A New York pizza" : key.replace("-", " ")} width={900} height={600} className={large ? "challenge-photo" : "card-image"} sizes={large ? "(max-width: 640px) 90vw, 760px" : "(max-width: 640px) 85vw, 420px"} />
       {credit && <details className="photo-credit"><summary>Photo credit</summary><a href={credit.source} target="_blank" rel="noreferrer">{credit.author}</a> · {credit.license}</details>}</>;
   }
   function voting(caption: DemoCaption) {

@@ -133,9 +133,12 @@ export function MineralBadge({ name, color, onSnapshot }: { name: string; color:
     const program = gl.createProgram();
     if (!program) return;
     let frame = 0;
-    let visible = true;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let visible = false;
     let lost = false;
     let captured = false;
+    let rendered = false;
+    let releaseAnimation = () => {};
     function compile(type: number, source: string) {
       const shader = gl!.createShader(type);
       if (!shader) return null;
@@ -173,42 +176,65 @@ export function MineralBadge({ name, color, onSnapshot }: { name: string; color:
       const time = gl.getUniformLocation(program, "time");
       gl.enable(gl.DEPTH_TEST);
       gl.clearColor(0, 0, 0, 0);
+      let sized = false;
+      const resize = (width: number) => {
+        const size = Math.max(24, Math.round(width * 0.6));
+        element.width = size;
+        element.height = size;
+        gl.viewport(0, 0, size, size);
+        sized = true;
+      };
       const draw = (now: number) => {
-        if (visible && !document.hidden && !lost) {
-          const size = Math.max(24, Math.round(element.clientWidth * 0.6));
-          if (element.width !== size || element.height !== size) {
-            element.width = size;
-            element.height = size;
-            gl.viewport(0, 0, size, size);
-          }
+        frame = 0;
+        if (!visible || document.hidden || lost) return;
+        if (sized) {
           gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
           gl.uniform1f(time, now / 1000);
           gl.drawArrays(gl.TRIANGLES, 0, mesh.positions.length / 3);
           element.dataset.ready = "true";
+          if (!rendered) { rendered = true; setReady(true); }
           if (onSnapshot && !captured) {
             captured = true;
             onSnapshot(element.toDataURL());
           }
         }
-        if (!lost) frame = requestAnimationFrame(draw);
+        timer = setTimeout(() => { frame = requestAnimationFrame(draw); }, 1000 / 30);
       };
-      frame = requestAnimationFrame(draw);
+      const stop = () => {
+        cancelAnimationFrame(frame);
+        clearTimeout(timer);
+        frame = 0;
+        timer = undefined;
+      };
+      const resume = () => {
+        stop();
+        if (visible && !document.hidden && !lost) frame = requestAnimationFrame(draw);
+      };
+      const observer = new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting;
+        resume();
+      });
+      const resizeObserver = new ResizeObserver(([entry]) => resize(entry.contentRect.width));
+      observer.observe(element);
+      resizeObserver.observe(element);
+      document.addEventListener("visibilitychange", resume);
+      releaseAnimation = () => {
+        stop();
+        observer.disconnect();
+        resizeObserver.disconnect();
+        document.removeEventListener("visibilitychange", resume);
+      };
     }
-    const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; });
-    observer.observe(element);
     const onLoss = (event: Event) => {
       event.preventDefault();
       lost = true;
-      cancelAnimationFrame(frame);
+      releaseAnimation();
       setReady(false);
     };
     element.addEventListener("webglcontextlost", onLoss);
-    // Readiness is applied after the first rendered frame so the fallback stays visible until then.
-    const check = requestAnimationFrame(() => setReady(linked));
     return () => {
-      cancelAnimationFrame(check);
-      cancelAnimationFrame(frame);
-      observer.disconnect();
+      lost = true;
+      releaseAnimation();
       element.removeEventListener("webglcontextlost", onLoss);
       buffers.forEach(buffer => gl.deleteBuffer(buffer));
       shaders.forEach(shader => gl.deleteShader(shader));

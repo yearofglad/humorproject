@@ -4,38 +4,36 @@ import { useCallback, useEffect, useState, type CSSProperties } from "react";
 import { usePathname } from "next/navigation";
 import { MEMBER_RANKS } from "@/lib/member-rank";
 import { readOwnRank } from "@/app/rank/actions";
+import type { RankUpdate } from "@/lib/rank-events";
 import { MineralBadge } from "./mineral-badge";
-
-type EarnedRank = NonNullable<Awaited<ReturnType<typeof readOwnRank>>>;
 
 export function RankCelebration() {
   const pathname = usePathname();
-  const [earned, setEarned] = useState<EarnedRank | null>(null);
+  const [earned, setEarned] = useState<RankUpdate | null>(null);
 
   useEffect(() => {
     let active = true;
-    async function checkRank() {
+    function acceptRank(rank: RankUpdate | null) {
+      if (!rank || !active || rank.tier === "Banned") return;
       try {
-        const rank = await readOwnRank();
-        if (!rank || !active || rank.tier === "Banned") return;
         const key = `humorproject:rank-seen:${rank.userId}`;
         const index = MEMBER_RANKS.findIndex(tier => tier.name === rank.tier);
+        if (index < 0) return;
         const previous = localStorage.getItem(key);
         const seen = previous === null ? index : Number(previous);
-        if (!Number.isInteger(seen) || index > seen) localStorage.setItem(key, String(index));
-        if (previous === null) localStorage.setItem(key, String(index));
-        if (Number.isInteger(seen) && index > seen) {
-          setEarned(rank);
-        }
-      } catch {
-        // Storage and rank checks are optional feedback. The underlying action has already saved.
-      }
+        if (previous === null || !Number.isInteger(seen) || index > seen) localStorage.setItem(key, String(index));
+        if (Number.isInteger(seen) && index > seen) setEarned(rank);
+      } catch { /* Browser storage is optional for celebrations. */ }
     }
+    async function checkRank() {
+      try { acceptRank(await readOwnRank()); } catch { /* A later navigation can retry. */ }
+    }
+    const onSavedRank = (event: Event) => acceptRank((event as CustomEvent<RankUpdate>).detail);
     void checkRank();
-    window.addEventListener("member-rank-changed", checkRank);
+    window.addEventListener("member-rank-changed", onSavedRank);
     return () => {
       active = false;
-      window.removeEventListener("member-rank-changed", checkRank);
+      window.removeEventListener("member-rank-changed", onSavedRank);
     };
   }, [pathname]);
 

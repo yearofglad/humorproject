@@ -13,9 +13,29 @@ export async function captionLikes(ids: string[]) {
   if (error) throw new Error("Caption counts unavailable");
   return new Map<string, number>(data.map(row => [row.id, Number(row.funny_count)]));
 }
+export async function imageUrls(images: FeedCaption["images"][]) {
+  const urls = new Map<string, string | null>();
+  const paths = [...new Set(images.flatMap(image => image.storage_path ? [image.storage_path] : []))];
+  for (const image of images) if (!image.storage_path) urls.set(image.url, image.url);
+  if (paths.length) {
+    const supabase = await createAuthClient();
+    const { data } = await supabase.storage.from("caption-images").createSignedUrls(paths, 3600);
+    for (const path of paths) urls.set(path, null);
+    for (const photo of data ?? []) if (photo.path && photo.signedUrl) urls.set(photo.path, photo.signedUrl);
+  }
+  return urls;
+}
 export async function imageUrl(image: FeedCaption["images"]) {
-  if (!image.storage_path) return image.url;
-  const supabase = await createAuthClient();
-  const { data } = await supabase.storage.from("caption-images").createSignedUrl(image.storage_path, 3600);
-  return data?.signedUrl ?? null;
+  return (await imageUrls([image])).get(image.storage_path || image.url) ?? null;
+}
+export function canOptimizeImage(url: string) {
+  if (url.startsWith("/") && !url.startsWith("//")) return true;
+  try {
+    const parsed = new URL(url);
+    const storageHost = process.env.NEXT_PUBLIC_SUPABASE_URL ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).hostname : "";
+    return parsed.protocol === "https:" && (
+      (parsed.hostname === "picsum.photos" && parsed.pathname.startsWith("/id/")) ||
+      (parsed.hostname === storageHost && parsed.pathname.startsWith("/storage/v1/object/sign/caption-images/"))
+    );
+  } catch { return false; }
 }

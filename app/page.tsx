@@ -6,7 +6,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { CaptionCard } from "./components/caption-card";
 import { RecentRatings } from "./components/recent-ratings";
 import { isTopic, TOPICS } from "@/lib/generation";
-import { CAPTION_FIELDS, captionLikes, type FeedCaption } from "@/lib/feed";
+import { CAPTION_FIELDS, captionLikes, imageUrls, type FeedCaption } from "@/lib/feed";
 
 export default async function Home({ searchParams }: { searchParams: Promise<{ topic?: string; view?: string; page?: string }> }) {
   const params = await searchParams;
@@ -53,10 +53,13 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ t
   }
   const visible = captions.slice(0, 12);
   const ids = visible.map(c => c.id);
-  if (!top) {
-    try { counts = await captionLikes(ids); } catch { countsError = true; }
-  }
-  const votes = user && ids.length ? await supabase.from("caption_votes").select("caption_id, value").eq("user_id", user.id).in("caption_id", ids) : { data: [], error: null };
+  const [likeResult, votes, photos] = await Promise.all([
+    top ? Promise.resolve({ counts, error: false }) : captionLikes(ids).then(counts => ({ counts, error: false })).catch(() => ({ counts: new Map<string, number>(), error: true })),
+    user && ids.length ? supabase.from("caption_votes").select("caption_id, value").eq("user_id", user.id).in("caption_id", ids) : Promise.resolve({ data: [], error: null }),
+    imageUrls(visible.map(caption => caption.images)),
+  ]);
+  counts = likeResult.counts;
+  countsError = likeResult.error;
   const voteMap = new Map(votes.data?.map(v => [v.caption_id, v.value]));
   const makeUrl = (nextPage: number, nextTopic = topic, nextView = view) => `/?${new URLSearchParams({ topic: nextTopic, view: nextView, page: String(nextPage) })}`;
   return <main className="page-shell">
@@ -70,7 +73,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ t
       {saved && !user ? <p className="notice"><Link className="inline-link" href="/login?next=%2F%3Fview%3Dlikes">Sign in to see your saved captions →</Link></p> : error || selectionError ? <p className="notice" role="alert">The gallery is temporarily unavailable. Please try again shortly.</p> : <>
         {votes.error && <p className="notice" role="alert">We couldn’t load your previous ratings. Refresh before rating again.</p>}
         {countsError && <p className="muted" role="status">Like counts are temporarily unavailable. You can still browse and rate captions.</p>}
-        {visible.length ? <div className="gallery">{visible.map(caption => <CaptionCard key={`${caption.id}-${voteMap.get(caption.id) ?? 0}-${counts.get(caption.id) ?? "unknown"}`} caption={caption} vote={voteMap.get(caption.id)} likes={counts.get(caption.id)} signedIn={Boolean(user) && !votes.error} />)}</div> : <div className="notice"><h2>{saved ? "No liked captions yet" : "No captions yet"}</h2><p>{saved ? "Tap Funny to save a caption here." : "Create a caption for this topic."}</p><Link className="inline-link" href={saved ? "/" : "/create"}>{saved ? "Browse captions →" : "Create a caption →"}</Link></div>}
+        {visible.length ? <div className="gallery">{visible.map(caption => <CaptionCard key={`${caption.id}-${voteMap.get(caption.id) ?? 0}-${counts.get(caption.id) ?? "unknown"}`} caption={caption} photoUrl={photos.get(caption.images.storage_path || caption.images.url) ?? null} vote={voteMap.get(caption.id)} likes={counts.get(caption.id)} signedIn={Boolean(user) && !votes.error} />)}</div> : <div className="notice"><h2>{saved ? "No liked captions yet" : "No captions yet"}</h2><p>{saved ? "Tap Funny to save a caption here." : "Create a caption for this topic."}</p><Link className="inline-link" href={saved ? "/" : "/create"}>{saved ? "Browse captions →" : "Create a caption →"}</Link></div>}
         <nav className="pagination" aria-label="Gallery pages">{page > 1 && <Link href={makeUrl(page - 1)}>← Previous</Link>}{hasMore && <Link href={makeUrl(page + 1)}>More captions →</Link>}</nav>
       </>}
       </div><RecentRatings viewerId={user?.id} /></div>
